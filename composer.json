@@ -28,7 +28,7 @@
         "symfony/mailer": "^7.0|^8.0",
         "symfony/mime": "^7.0|^8.0",
         "symfony/routing": "^7.0|^8.0",
-        "twig/twig": "^3.0",
+        "twig/twig": "^3.30|^4.0",
         "guzzlehttp/promises": "^2.3",
         "nyholm/psr7": "^1.8"
     },
