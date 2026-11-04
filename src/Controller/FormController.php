@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace vardumper\IbexaFormBuilderBundle\Controller;
 
+use Ibexa\Contracts\Core\Repository\ContentService;
+use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException as IbexaNotFoundException;
 use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Contracts\Core\Repository\SearchService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query;
@@ -12,7 +14,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\{Request, Response};
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Throwable;
 use vardumper\IbexaFormBuilderBundle\Event\{FormBuilderEvents, PreValidationEvent};
 use vardumper\IbexaFormBuilderBundle\Service\{ContentFormFactory, SubmissionHandler};
@@ -23,6 +25,7 @@ final class FormController extends AbstractController
     public function __construct(
         private readonly ContentFormFactory $contentFormFactory,
         private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly ContentService $contentService,
         private readonly LocationService $locationService,
         private readonly SearchService $searchService,
         private readonly SubmissionHandler $submissionHandler,
@@ -35,6 +38,8 @@ final class FormController extends AbstractController
      *   - contentId  (int)    direct content ID
      *   - locationId (int)    main location ID whose contentInfo.id is used
      *   - formName   (string) value of the form_builder_name field on the form content type
+     *   - remoteContentId  (string) remoteId of the form content item
+     *   - remoteLocationId (string) remoteId of a location of the form content item
      */
     #[Route(
         path: '/form/{identifier}',
@@ -47,10 +52,13 @@ final class FormController extends AbstractController
         ?int $contentId = null,
         ?int $locationId = null,
         ?string $formName = null,
+        ?string $remoteContentId = null,
+        ?string $remoteLocationId = null,
     ): Response {
         $structure = null;
 
-        if ($identifier !== null && $contentId === null && $locationId === null && $formName === null) {
+        if ($identifier !== null && $contentId === null && $locationId === null && $formName === null
+            && $remoteContentId === null && $remoteLocationId === null) {
             if (\is_numeric($identifier)) {
                 $numericIdentifier = (int) $identifier;
 
@@ -67,19 +75,40 @@ final class FormController extends AbstractController
         }
 
         $provided = \array_filter(
-            ['contentId' => $contentId, 'locationId' => $locationId, 'formName' => $formName],
+            [
+                'contentId' => $contentId,
+                'locationId' => $locationId,
+                'formName' => $formName,
+                'remoteContentId' => $remoteContentId,
+                'remoteLocationId' => $remoteLocationId,
+            ],
             static fn (mixed $v): bool => $v !== null,
         );
 
         if (\count($provided) !== 1) {
             throw $this->createNotFoundException(
-                \sprintf('Exactly one of contentId, locationId, or formName must be provided (%d given).', \count($provided)),
+                \sprintf(
+                    'Exactly one of contentId, locationId, formName, remoteContentId or remoteLocationId must be provided (%d given).',
+                    \count($provided),
+                ),
             );
         }
 
         if ($locationId !== null) {
             $location = $this->locationService->loadLocation($locationId);
             $contentId = $location->contentId;
+        } elseif ($remoteContentId !== null) {
+            try {
+                $contentId = $this->contentService->loadContentByRemoteId($remoteContentId)->id;
+            } catch (IbexaNotFoundException $e) {
+                throw $this->createNotFoundException(\sprintf('Content with remoteId "%s" not found.', $remoteContentId), $e);
+            }
+        } elseif ($remoteLocationId !== null) {
+            try {
+                $contentId = $this->locationService->loadLocationByRemoteId($remoteLocationId)->contentId;
+            } catch (IbexaNotFoundException $e) {
+                throw $this->createNotFoundException(\sprintf('Location with remoteId "%s" not found.', $remoteLocationId), $e);
+            }
         } elseif ($formName !== null) {
             $query = new Query();
             $query->filter = new Criterion\LogicalAnd([

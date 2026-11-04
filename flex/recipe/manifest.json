@@ -1,9 +1,0 @@
-{
-    "bundles": {
-        "vardumper\\IbexaFormBuilderBundle\\IbexaFormBuilderBundle": ["all"]
-    },
-    "copy-from-recipe": {
-        "config/": "%CONFIG_DIR%/",
-        "migrations/": "migrations/"
-    }
-}

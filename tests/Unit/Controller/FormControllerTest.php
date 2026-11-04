@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Contracts\Core\Repository\SearchService;
+use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\Search\SearchResult;
 use Psr\Container\ContainerInterface as PsrContainerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -47,18 +49,21 @@ function makeFormController(
     ?ContentFormFactory $factory = null,
     ?EventDispatcherInterface $dispatcher = null,
     ?SubmissionHandler $handler = null,
+    ?ContentService $contentService = null,
     ?LocationService $locationService = null,
     ?SearchService $searchService = null,
 ): FormController {
     $factory ??= testMock(ContentFormFactory::class);
     $dispatcher ??= testMock(EventDispatcherInterface::class);
     $handler ??= testMock(SubmissionHandler::class);
+    $contentService ??= testMock(ContentService::class);
     $locationService ??= testMock(LocationService::class);
     $searchService ??= testMock(SearchService::class);
 
     return new FormController(
         $factory,
         $dispatcher,
+        $contentService,
         $locationService,
         $searchService,
         $handler,
@@ -81,6 +86,7 @@ it('renderForm throws not found exception when form name is not found', function
     $controller = new FormController(
         testMock(ContentFormFactory::class),
         testMock(EventDispatcherInterface::class),
+        testMock(ContentService::class),
         testMock(LocationService::class),
         $searchService,
         testMock(SubmissionHandler::class),
@@ -288,4 +294,116 @@ it('renderForm falls back to location lookup when numeric identifier is not a co
 
     expect($response->getStatusCode())->toBe(200)
         ->and($call)->toBe(2);
+});
+
+it('renderForm resolves contentId from remoteContentId parameter', function (): void {
+    $modDate = new DateTimeImmutable('2024-01-01 12:00:00');
+
+    $mockForm = testMock(FormInterface::class);
+    $mockForm->method('handleRequest')->willReturnSelf();
+    $mockForm->method('isSubmitted')->willReturn(false);
+    $mockForm->method('createView')->willReturn(new \Symfony\Component\Form\FormView());
+
+    $resolvedContentId = null;
+    $factory = testMock(ContentFormFactory::class);
+    $factory->method('getFormStructure')->willReturnCallback(
+        static function (int $contentId) use (&$resolvedContentId, $modDate): array {
+            $resolvedContentId = $contentId;
+
+            return [
+                'formName' => 'test',
+                'method' => 'POST',
+                'modificationDate' => $modDate,
+                'fields' => [],
+            ];
+        },
+    );
+    $factory->method('createForm')->willReturn($mockForm);
+
+    $content = testMock(Content::class);
+    $content->method('__get')->with('id')->willReturn(99);
+    $contentService = testMock(ContentService::class);
+    $contentService->method('loadContentByRemoteId')->with('search-form')->willReturn($content);
+
+    $controller = makeFormController(factory: $factory, contentService: $contentService);
+    $controller->setContainer(makeFormContainer());
+
+    $request = Request::create('/form/');
+    $response = $controller->renderForm($request, null, null, null, null, 'search-form', null);
+
+    expect($response->getStatusCode())->toBe(200)
+        ->and($resolvedContentId)->toBe(99);
+});
+
+it('renderForm resolves contentId from remoteLocationId parameter', function (): void {
+    $modDate = new DateTimeImmutable('2024-01-01 12:00:00');
+
+    $mockForm = testMock(FormInterface::class);
+    $mockForm->method('handleRequest')->willReturnSelf();
+    $mockForm->method('isSubmitted')->willReturn(false);
+    $mockForm->method('createView')->willReturn(new \Symfony\Component\Form\FormView());
+
+    $resolvedContentId = null;
+    $factory = testMock(ContentFormFactory::class);
+    $factory->method('getFormStructure')->willReturnCallback(
+        static function (int $contentId) use (&$resolvedContentId, $modDate): array {
+            $resolvedContentId = $contentId;
+
+            return [
+                'formName' => 'test',
+                'method' => 'POST',
+                'modificationDate' => $modDate,
+                'fields' => [],
+            ];
+        },
+    );
+    $factory->method('createForm')->willReturn($mockForm);
+
+    $location = new \Ibexa\Core\Repository\Values\Content\Location(['contentInfo' => new \Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo(['id' => 77])]);
+    $locationService = testMock(LocationService::class);
+    $locationService->method('loadLocationByRemoteId')->with('search-form-location')->willReturn($location);
+
+    $controller = makeFormController(factory: $factory, locationService: $locationService);
+    $controller->setContainer(makeFormContainer());
+
+    $request = Request::create('/form/');
+    $response = $controller->renderForm($request, null, null, null, null, null, 'search-form-location');
+
+    expect($response->getStatusCode())->toBe(200)
+        ->and($resolvedContentId)->toBe(77);
+});
+
+it('renderForm throws not found exception when remoteContentId is not found', function (): void {
+    $contentService = testMock(ContentService::class);
+    $contentService->method('loadContentByRemoteId')
+        ->willThrowException(new \Ibexa\Core\Base\Exceptions\NotFoundException('Content', 'missing-form'));
+
+    $controller = makeFormController(contentService: $contentService);
+
+    $request = Request::create('/form/');
+
+    expect(fn () => $controller->renderForm($request, null, null, null, null, 'missing-form', null))
+        ->toThrow(NotFoundHttpException::class);
+});
+
+it('renderForm throws not found exception when remoteLocationId is not found', function (): void {
+    $locationService = testMock(LocationService::class);
+    $locationService->method('loadLocationByRemoteId')
+        ->willThrowException(new \Ibexa\Core\Base\Exceptions\NotFoundException('Location', 'missing-location'));
+
+    $controller = makeFormController(locationService: $locationService);
+
+    $request = Request::create('/form/');
+
+    expect(fn () => $controller->renderForm($request, null, null, null, null, null, 'missing-location'))
+        ->toThrow(NotFoundHttpException::class);
+});
+
+it('renderForm throws not found exception when multiple identifiers are provided', function (): void {
+    $controller = makeFormController();
+
+    $request = Request::create('/form/');
+
+    expect(fn () => $controller->renderForm($request, null, 5, null, null, 'some-remote-id', null))
+        ->toThrow(NotFoundHttpException::class);
 });

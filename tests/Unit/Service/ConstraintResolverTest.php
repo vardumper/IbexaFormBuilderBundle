@@ -20,7 +20,7 @@ it('adds Email constraint for type=email', function () use ($resolver) {
 
     expect($result)->toHaveCount(1)
         ->and($result[0]['class'])->toBe(Constraints\Email::class)
-        ->and($result[0]['options']['mode'])->toBe('html5');
+        ->and($result[0]['options'])->toBe([]);
 });
 
 it('adds Url constraint for type=url', function () use ($resolver) {
@@ -206,4 +206,62 @@ it('instantiate() creates constraint with options', function () {
 
     expect($constraint)->toBeInstanceOf(Constraints\Regex::class)
         ->and($constraint->pattern)->toBe('/^\d+$/');
+});
+
+it('instantiate() creates a Length constraint with min and max', function () {
+    $def = ['class' => Constraints\Length::class, 'options' => ['min' => 5, 'max' => 100]];
+    $constraint = ConstraintResolver::instantiate($def);
+
+    expect($constraint)->toBeInstanceOf(Constraints\Length::class)
+        ->and($constraint->min)->toBe(5)
+        ->and($constraint->max)->toBe(100);
+});
+
+it('instantiate() drops unknown option keys', function () {
+    $def = ['class' => Constraints\Length::class, 'options' => ['min' => 5, 'bogusKey' => 'x']];
+    $constraint = ConstraintResolver::instantiate($def);
+
+    expect($constraint)->toBeInstanceOf(Constraints\Length::class)
+        ->and($constraint->min)->toBe(5);
+});
+
+// instantiate() — cross-Symfony constructor styles
+
+it('instantiate() uses named arguments for Symfony 8.1-style poison-pill options parameter', function () {
+    /** Regression: Symfony >= 8.1 keeps a nullable "?array $options" first parameter that
+     * throws when an array is passed — the legacy array path must not be taken. */
+    $modernClass = get_class(new class() extends \Symfony\Component\Validator\Constraint {
+        public ?string $message = null;
+        public ?int $min = null;
+
+        public function __construct(?array $options = null, ?string $message = null, ?int $min = null)
+        {
+            if (null !== $options) {
+                throw new \InvalidArgumentException('Passing an array of options is no longer supported.');
+            }
+            $this->message = $message;
+            $this->min = $min;
+        }
+    });
+
+    $constraint = ConstraintResolver::instantiate(['class' => $modernClass, 'options' => ['min' => 5, 'bogusKey' => 'x']]);
+
+    expect($constraint->min)->toBe(5)
+        ->and($constraint->message)->toBeNull();
+});
+
+it('instantiate() passes the options array for Symfony <= 7.2-style untyped options parameter', function () {
+    /** Symfony <= 7.2: the options array is the first (untyped) constructor argument. */
+    $legacyClass = get_class(new class() extends \Symfony\Component\Validator\Constraint {
+        public array $received = [];
+
+        public function __construct($options = null, ?array $groups = null, $payload = null)
+        {
+            $this->received = (array) $options;
+        }
+    });
+
+    $constraint = ConstraintResolver::instantiate(['class' => $legacyClass, 'options' => ['min' => 5, 'max' => 100]]);
+
+    expect($constraint->received)->toBe(['min' => 5, 'max' => 100]);
 });

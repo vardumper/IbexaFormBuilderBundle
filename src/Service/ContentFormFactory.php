@@ -202,6 +202,9 @@ class ContentFormFactory
 
         $hideLabel = $fieldValues['hide_label'] ?? $fieldValues['form_builder_hide_label'] ?? false;
 
+        /** Buttons render their value attribute from the label, not from data. */
+        $isButtonType = \in_array($typeClass, [FormType\SubmitType::class, FormType\ButtonType::class], true);
+
         if (($content->contentType->identifier ?? null) === 'form_builder_horizontal_group') {
             $options['attr']['data-type'] = 'horizontal_group';
         }
@@ -279,6 +282,20 @@ class ContentFormFactory
                     ? ($options['attr']['aria-' . \str_replace('_', '-', \substr($key, 5))] = $fieldValue)
                     : null,
             };
+        }
+
+        /**
+         * Buttons render their value attribute from the label, not from data — so an empty
+         * label leaves an invisible button. Fall back to value / default value; an explicit
+         * non-empty label always wins.
+         */
+        if ($isButtonType && empty($options['label'] ?? null)) {
+            foreach (['value', 'form_builder_value', 'default_value', 'form_builder_default_value'] as $key) {
+                if (!empty($fieldValues[$key] ?? null)) {
+                    $options['label'] = $fieldValues[$key];
+                    break;
+                }
+            }
         }
 
         /** Matrix: data_attributes → data-* HTML attributes */
@@ -393,7 +410,8 @@ class ContentFormFactory
     {
         $fieldType = $fieldDefinition->fieldTypeIdentifier;
 
-        if ($fieldType === 'ezselection') {
+        /** Accept both legacy (Ibexa 4.x) and modern (Ibexa 5+/6) field type identifiers. */
+        if (\in_array($fieldType, ['ezselection', 'ibexa_selection'], true)) {
             $selection = $field->value->selection;
             if ($selection === null || !isset($selection[0])) {
                 return null;
@@ -404,7 +422,7 @@ class ContentFormFactory
             return $fieldSettings['options'][$selection[0]] ?? null;
         }
 
-        if ($fieldType === 'ezboolean') {
+        if (\in_array($fieldType, ['ezboolean', 'ibexa_boolean'], true)) {
             return $field->value->bool ?? false;
         }
 

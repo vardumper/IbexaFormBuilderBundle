@@ -18,6 +18,26 @@ printf "Committing as ${YELLOW}$(git config user.name) ${NC}/ ${YELLOW}$(git con
 
 CHANGED_FILES=$(git diff --cached --name-only --diff-filter=ACM -- '*.php')
 
+# Pest unit tests — run first so they aren't skipped when a later check fails
+HAS_PEST=false
+PEST="./vendor/bin/pest"
+if [ -x $PEST ]; then
+    HAS_PEST=true
+fi
+printf "${YELLOW}Pest Unit Tests${NC}\n"
+if $HAS_PEST; then
+    if RUN $PEST --testdox --colors=always; then
+      # All good, also re-generate clover.xml
+        $PEST --coverage --coverage-clover clover.xml
+        git add clover.xml
+        printf "${GREEN}Pest tests passed${NC}\n"
+    else
+      PASS=false
+    fi
+else
+  printf "\npest is required. Install it with:\n\n composer require --dev pestphp/pest\n\n"
+fi
+
 # Swiss Knife
 PHP_SWISSKNIFE="./vendor/bin/swiss-knife"
 HAS_PHP_SWISSKNIFE=false
@@ -115,7 +135,7 @@ if $HAS_PHPSTAN; then
     PHPSTAN_FILES=$(echo "$CHANGED_FILES" | tr ' ' '\n' | grep -v '^vendor/' | grep -v '^tests/' | grep -v '^flex/' | tr '\n' ' ' | xargs)
     if [ -z "$PHPSTAN_FILES" ]; then
         printf "\nNo analysable PHP files in this commit. Skipping PHPStan.\n"
-    elif RUN $PHPSTAN analyse -c ./phpstan.neon --ansi --memory-limit=1G $PHPSTAN_FILES; then
+    elif RUN $PHPSTAN analyse -c ./phpstan.neon --memory-limit=1G $PHPSTAN_FILES; then
       # All good
       printf "${GREEN}PHPStan passed${NC}\n"
     else
@@ -177,26 +197,6 @@ if [[ $ret_code == 0 ]]; then
     printf "${GREEN}Composer audit passed${NC}\n"
 else
     printf "${RED}Composer audit failed${NC}\n"
-fi
-
-# add pest unit tests. stopping the commit if they fail
-HAS_PEST=false
-PEST="./vendor/bin/pest"
-if [ -x $PEST ]; then
-    HAS_PEST=true
-fi
-printf "${YELLOW}Pest Unit Tests${NC}\n"
-if $HAS_PEST; then
-    if RUN $PEST --testdox --colors=always; then
-      # All good, also re-generate clover.xml
-        $PEST --coverage --coverage-clover clover.xml
-        git add clover.xml
-        printf "${GREEN}Pest tests passed${NC}\n"
-    else
-      PASS=false
-    fi
-else
-  printf "\npest is required. Install it with:\n\n composer require --dev pestphp/pest\n\n"
 fi
 
 END_TIME=$(date +%s) # Record the end time

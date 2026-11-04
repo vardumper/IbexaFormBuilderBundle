@@ -9,3 +9,9 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/IbexaFormBuilderBundle.php'
+
+    # fragment.handler is registered under LazyLoadingFragmentHandler (a FragmentHandler
+    # subclass), so the parent type is not autowirable — reference it explicitly.
+    vardumper\IbexaFormBuilderBundle\Twig\FormExtension:
+        arguments:
+            $fragmentHandler: '@fragment.handler'

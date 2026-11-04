@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace vardumper\IbexaFormBuilderBundle\Service;
 
+use ReflectionMethod;
+use ReflectionParameter;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints;
 
@@ -67,7 +69,9 @@ final class ConstraintResolver
         $type = (string) ($v['type'] ?? '');
 
         match ($type) { /** Auto-constraint from input type */
-            'email' => $c[] = ['class' => Constraints\Email::class,    'options' => ['mode' => 'html5']],
+            /** No explicit mode: HTML5 validation is the default in every supported Symfony version
+             * (string mode names only exist since 7.3, int constants were removed in 8.0). */
+            'email' => $c[] = ['class' => Constraints\Email::class,    'options' => []],
             'url' => $c[] = ['class' => Constraints\Url::class,      'options' => []],
             'date' => $c[] = ['class' => Constraints\Date::class,     'options' => []],
             'time' => $c[] = ['class' => Constraints\Time::class,     'options' => []],
@@ -173,6 +177,33 @@ final class ConstraintResolver
         $class = $def['class'];
         $options = $def['options'];
 
-        return empty($options) ? new $class() : new $class($options);
+        if ($options === []) {
+            return new $class();
+        }
+
+        $parameters = (new ReflectionMethod($class, '__construct'))->getParameters();
+        $firstParameter = $parameters[0] ?? null;
+
+        /**
+         * Symfony <= 7.2: the options array is the first constructor argument — an UNTYPED
+         * "$options" parameter. Since 7.3 the first parameter is either a nullable
+         * "?array $options" (deprecated in 7.3, throwing in 8.1) or a real named option,
+         * so only the untyped signature marks the legacy style.
+         */
+        if ($firstParameter !== null
+            && 'options' === $firstParameter->getName()
+            && $firstParameter->getType() === null
+        ) {
+            return new $class($options);
+        }
+
+        /**
+         * Symfony >= 7.3: options are named constructor arguments. Unknown keys are
+         * dropped, matching the lenient behaviour of the options-array form.
+         */
+        $parameterNames = \array_map(static fn (ReflectionParameter $p): string => $p->getName(), $parameters);
+        $validOptions = \array_intersect_key($options, \array_flip($parameterNames));
+
+        return new $class(...$validOptions);
     }
 }

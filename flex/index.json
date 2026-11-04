@@ -1,0 +1,12 @@
+{
+    "recipes": {
+        "vardumper/ibexa-form-builder-bundle": ["1.0"]
+    },
+    "branch": "main",
+    "is_contrib": false,
+    "_links": {
+        "repository": "github.com/vardumper/IbexaFormBuilderBundle",
+        "origin_template": "{package}:{version}@github.com/vardumper/IbexaFormBuilderBundle:main",
+        "recipe_template": "https://raw.githubusercontent.com/vardumper/IbexaFormBuilderBundle/main/flex/recipes/{package_dotted}.{version}.json"
+    }
+}

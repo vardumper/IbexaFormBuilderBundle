@@ -24,10 +24,10 @@ Standalone Ibexa DXP bundle for rendering frontend-facing forms managed as Ibexa
 
 ## Requirements
 
-* PHP >= 8.3
-* Ibexa DXP >= v4.4 or >= v5.0
-* Symfony 5.4.x or 7.x
-* Doctrine ORM ^2.11 or ^3.0
+* PHP 8.3, 8.4, 8.5, 8.6
+* Ibexa DXP 5.0.x, 6.0-dev
+* Symfony 7.4.x, 8.x 
+* Doctrine ORM ^2.11, ^3.0, ^4.0
 
 ## Features
 
@@ -38,6 +38,7 @@ Standalone Ibexa DXP bundle for rendering frontend-facing forms managed as Ibexa
 * Form submissions can be stored in a dedicated `form_submission` database table
 * Form submissions can trigger an Email notifications (configurable To/CC/BCC/Subject)
 * Admin UI for browsing and viewing submissions
+* Automatic CSRF Token validation
 * Console commands to install required content types
 * Symfony Flex recipe for zero-configuration installation
 
@@ -45,14 +46,14 @@ Standalone Ibexa DXP bundle for rendering frontend-facing forms managed as Ibexa
 
 ### 1. Install the bundle
 
-If your project uses [Symfony Flex](https://symfony.com/doc/current/setup/flex.html) (recommended), add the private recipe endpoint to your project's `composer.json` once:
+If your project uses [Symfony Flex](https://symfony.com/doc/current/setup/flex.html) (recommended), point it at this bundle's recipe once. The recipe is not part of the public recipe index — it is hosted in this repository. Add the endpoint to your project's `composer.json`, keeping your existing endpoint (e.g. Ibexa's):
 
 ```json
 "extra": {
     "symfony": {
         "endpoint": [
-            "https://raw.githubusercontent.com/vardumper/IbexaFormBuilderBundle/main/flex/",
-            "flex://defaults"
+            "https://api.github.com/repos/ibexa/recipes/contents/index.json?ref=flex/main",
+            "https://raw.githubusercontent.com/vardumper/IbexaFormBuilderBundle/main/flex/index.json"
         ]
     }
 }
@@ -167,7 +168,15 @@ ibexa_form_builder:
 
 ## Rendering a Form
 
-Use any of the three identifiers to render a form from a controller or template:
+Use any of the five identifiers to render a form from a controller or template:
+
+| Parameter | Type | Resolved via |
+|---|---|---|
+| `contentId` | int | Direct content ID |
+| `locationId` | int | Location ID — its `contentInfo.id` is used |
+| `formName` | string | Value of the `form_builder_name` field on the form content type |
+| `remoteContentId` | string | `remoteId` of the form content item |
+| `remoteLocationId` | string | `remoteId` of a location of the form content item |
 
 ```php
 // by content ID
@@ -175,13 +184,28 @@ $this->forward('vardumper\IbexaFormBuilderBundle\Controller\FormController::rend
     'contentId' => 123,
 ]);
 ```
-You can render a form by passing its content ID, location ID or Form name:
+You can render a form by passing its content ID, location ID, Form name, or the remote ID of the content item / location:
 ```twig
 {{ render(controller('vardumper\\IbexaFormBuilderBundle\\Controller\\FormController::renderForm', { contentId: 54 })) }}
 {{ render(controller('vardumper\\IbexaFormBuilderBundle\\Controller\\FormController::renderForm', { locationId: 56 })) }}
 {{ render(controller('vardumper\\IbexaFormBuilderBundle\\Controller\\FormController::renderForm', { formName: 'Search Form' })) }}
+{{ render(controller('vardumper\\IbexaFormBuilderBundle\\Controller\\FormController::renderForm', { remoteContentId: 'search-form' })) }}
+{{ render(controller('vardumper\\IbexaFormBuilderBundle\\Controller\\FormController::renderForm', { remoteLocationId: 'search-form' })) }}
 ```
-Or link directly via the registered route:
+
+### Compact syntax: the `render_form()` Twig function
+
+The bundle registers a `render_form()` Twig function that wraps the same controller subrequest — GET/POST handling, caching and events behave exactly as with the `render(controller(...))` syntax above. It accepts the same identifiers: one positional argument (numeric = contentId with locationId fallback, string = formName) or named arguments:
+
+```twig
+{{ render_form(54) }}
+{{ render_form('Search Form') }}
+{{ render_form(locationId: 56) }}
+{{ render_form(remoteContentId: 'search-form') }}
+{{ render_form(remoteLocationId: 'search-form') }}
+```
+
+Or link directly via the registered route (the route identifier resolves numeric values as contentId with locationId fallback, and non-numeric values as formName):
 
 ```
 /form/{identifier}
