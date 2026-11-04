@@ -39,9 +39,19 @@ jobs:
           ls -lart composer.lock
 
       - name: Install trivy
-        uses: aquasecurity/setup-trivy@v0.3.1
-        with:
-          version: v0.69.3
+        env:
+          TRIVY_VERSION: "0.76.1"
+        run: |
+          asset="trivy_"$TRIVY_VERSION"_Linux-64bit.tar.gz"
+          release_url="https://github.com/aquasecurity/trivy/releases/download/v"$TRIVY_VERSION
+          mkdir -p "$RUNNER_TEMP/trivy-bin"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --retry-all-errors "$release_url/$asset" --output "$asset"
+          curl --fail --location --retry 3 --retry-all-errors "$release_url/trivy_"$TRIVY_VERSION"_checksums.txt" --output "trivy_"$TRIVY_VERSION"_checksums.txt"
+          grep -F "$asset" "trivy_"$TRIVY_VERSION"_checksums.txt" | sha256sum --check --status -
+          tar -xzf "$asset" trivy
+          install -m 0755 trivy "$RUNNER_TEMP/trivy-bin/trivy"
+          echo "$RUNNER_TEMP/trivy-bin" >> "$GITHUB_PATH"
       - name: Create CycloneDX SBOM with Trivy
         run: trivy fs --skip-files vendor/rector/swiss-knife/vendor/composer/installed.json,vendor/symplify/easy-coding-standard/vendor/composer/installed.json --format cyclonedx --include-dev-deps --output sbom.json --severity HIGH,CRITICAL,MEDIUM --scanners vuln,license,secret --debug ./
 
