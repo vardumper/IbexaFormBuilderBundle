@@ -43,6 +43,7 @@ Standalone Ibexa DXP bundle for rendering frontend-facing forms managed as Ibexa
 * Admin UI for browsing and viewing submissions
 * Console commands to install required content types
 * Symfony Flex recipe for zero-configuration installation
+* Can now be installed alongside Ibexa's own Form Builder (in Enterprise versions)
 
 ## Installation
 
