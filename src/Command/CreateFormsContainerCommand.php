@@ -24,8 +24,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * Needed on installations without Ibexa's own FormBuilderBundle, where
  * nothing creates the Forms container the main-menu "Forms" item links
- * to. Run once, then point form_builder.forms_location_id at the
- * created location ID if it differs from the bundle default (55).
+ * to. Run once, then point vardumper_ibexa_form_builder.forms_location_id
+ * at the created location ID if it differs from the bundle default (55).
  */
 #[AsCommand(
     name: 'vardumper:form-builder:create-forms-container',
@@ -40,14 +40,11 @@ final class CreateFormsContainerCommand extends Command
     private const string SUCCESS_MESSAGE = <<<'EOD'
 <info>Location with ID %d has been created.</info>
 
-If %d differs from the configured form_builder.forms_location_id
+If %d differs from the configured vardumper_ibexa_form_builder.forms_location_id
 (bundle default: 55), update it in your configuration, for example:
 
-    ibexa:
-        system:
-            admin_group:
-                form_builder:
-                    forms_location_id: %d
+    vardumper_ibexa_form_builder:
+        forms_location_id: %d
 
 EOD;
 
