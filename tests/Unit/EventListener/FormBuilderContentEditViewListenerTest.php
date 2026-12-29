@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Ibexa\ContentForms\Content\View\ContentCreateView;
 use Ibexa\ContentForms\Content\View\ContentEditView;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
@@ -26,6 +27,19 @@ function formBuilderEditView(string $contentTypeIdentifier): ContentEditView
 
 it('swaps the edit template for form_builder_* content types', function (): void {
     $view = formBuilderEditView('form_builder_input');
+
+    (new FormBuilderContentEditViewListener())->onPreContentView(new PreContentViewEvent($view));
+
+    expect($view->getTemplateIdentifier())->toBe(FormBuilderContentEditViewListener::TEMPLATE);
+});
+
+it('swaps the template for form_builder_* content types on the create view', function (): void {
+    $contentType = testMock(ContentType::class);
+    $contentType->method('getIdentifier')->willReturn('form_builder_input');
+
+    $view = new ContentCreateView();
+    $view->setTemplateIdentifier('@ibexadesign/content/widget/content_edit.html.twig');
+    $view->setContentType($contentType);
 
     (new FormBuilderContentEditViewListener())->onPreContentView(new PreContentViewEvent($view));
 

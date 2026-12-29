@@ -186,13 +186,38 @@
     }
 
     // --- DOM layer (browser only) ---
+    // Real input names look like
+    //   ezplatform_content_forms_content_edit[fieldsData][form_builder_name][value]
+    // i.e. a single form_builder_<field> segment and no type segment.
     function fieldFromName(name) {
-        var m = /\[form_builder_[a-z_]+\]\[form_builder_([a-z_0-9]+)\]/.exec(name || '');
+        var m = /\[form_builder_([a-z_0-9]+)\]/.exec(name || '');
         return m ? m[1] : null;
     }
-    function typeFromName(name) {
-        var m = /\[form_builder_([a-z_]+)\]\[form_builder_/.exec(name || '');
-        return m ? m[1] : null;
+    // The content type is not in the input names, so detect it from the
+    // set of field identifiers present (distinctive fields per type).
+    var TYPE_SIGNATURES = [
+        ['form', ['submission_action']],
+        ['meter', ['low', 'high', 'optimum']],
+        ['progress', ['value', 'max']],
+        ['output', ['default_value', 'for']],
+        ['input', ['type', 'accept', 'pattern']],
+        ['textarea', ['rows', 'cols']],
+        ['select', ['multiple', 'size']],
+        ['button', ['type', 'value']],
+        ['option', ['value', 'selected']],
+        ['optgroup', ['label', 'disabled']],
+        ['fieldset', ['hide_label', 'disabled']],
+        ['datalist', ['id', 'hidden']],
+        ['horizontal_group', ['name', 'label', 'helper_text', 'order']],
+    ];
+    function detectType(fieldNames) {
+        var present = {};
+        fieldNames.forEach(function (f) { present[f] = true; });
+        for (var i = 0; i < TYPE_SIGNATURES.length; i++) {
+            var sig = TYPE_SIGNATURES[i][1];
+            if (sig.every(function (f) { return present[f]; })) return TYPE_SIGNATURES[i][0];
+        }
+        return null;
     }
     function readValue(row, field) {
         var input = row.querySelector('input[name*="[form_builder_' + field + ']"], select[name*="[form_builder_' + field + ']"], textarea[name*="[form_builder_' + field + ']"]');
@@ -220,12 +245,11 @@
     }
     function groupRows(form) {
         var rows = Array.prototype.slice.call(form.querySelectorAll('.ibexa-field-edit.ibexa-form-field'));
-        var type = null;
-        rows.forEach(function (row) {
-            var n = (row.querySelector('input, select, textarea') || {}).name || '';
-            if (!type) type = typeFromName(n);
-        });
-        if (!type || type.indexOf('form_builder') === 0) return;
+        var fieldNames = rows.map(function (row) {
+            return fieldFromName((row.querySelector('input, select, textarea') || {}).name);
+        }).filter(Boolean);
+        var type = detectType(fieldNames);
+        if (!type) return;
         var bySection = {};
         rows.forEach(function (row) {
             var f = fieldFromName((row.querySelector('input, select, textarea') || {}).name);
@@ -279,7 +303,7 @@
         classify: classify, isVisibleByConditionals: isVisibleByConditionals,
         isSuppressedByNative: isSuppressedByNative, isTruthy: isTruthy,
         storageKey: storageKey, loadOpenState: loadOpenState, saveOpenState: saveOpenState,
-        fieldFromName: fieldFromName, typeFromName: typeFromName, init: init,
+        fieldFromName: fieldFromName, detectType: detectType, init: init,
     };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     global.FormBuilderFieldEditor = api;

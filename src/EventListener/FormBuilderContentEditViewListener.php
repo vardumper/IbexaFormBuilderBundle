@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace vardumper\IbexaFormBuilderBundle\EventListener;
 
+use Ibexa\ContentForms\Content\View\ContentCreateView;
 use Ibexa\ContentForms\Content\View\ContentEditView;
 use Ibexa\Core\MVC\Symfony\Event\PreContentViewEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -11,7 +12,8 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 /**
  * Swaps the content-edit template for form_builder_* content types to a
  * wrapper that includes the stock template plus the field-editor grouping
- * script. All other content types are untouched.
+ * script. Handles both the draft-edit view and the create view (which
+ * uses a different view class). All other content types are untouched.
  */
 final class FormBuilderContentEditViewListener implements EventSubscriberInterface
 {
@@ -28,13 +30,13 @@ final class FormBuilderContentEditViewListener implements EventSubscriberInterfa
     {
         $view = $event->getContentView();
 
-        if (!$view instanceof ContentEditView) {
-            return;
-        }
+        $identifier = match (true) {
+            $view instanceof ContentEditView => $view->getContent()->getContentType()->getIdentifier(),
+            $view instanceof ContentCreateView => $view->getContentType()->getIdentifier(),
+            default => null,
+        };
 
-        $identifier = $view->getContent()->getContentType()->getIdentifier();
-
-        if (!str_starts_with($identifier, 'form_builder_')) {
+        if ($identifier === null || !str_starts_with($identifier, 'form_builder_')) {
             return;
         }
 
