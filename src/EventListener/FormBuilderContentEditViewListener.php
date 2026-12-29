@@ -7,6 +7,7 @@ namespace vardumper\IbexaFormBuilderBundle\EventListener;
 use Ibexa\ContentForms\Content\View\ContentCreateView;
 use Ibexa\ContentForms\Content\View\ContentEditView;
 use Ibexa\Core\MVC\Symfony\Event\PreContentViewEvent;
+use Ibexa\Core\MVC\Symfony\MVCEvents;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -21,8 +22,12 @@ final class FormBuilderContentEditViewListener implements EventSubscriberInterfa
 
     public static function getSubscribedEvents(): array
     {
+        // The event is dispatched under the string name
+        // 'ezpublish.pre_content_view' (MVCEvents::PRE_CONTENT_VIEW),
+        // not under the event class name — subscribing to the class
+        // would never fire.
         return [
-            PreContentViewEvent::class => 'onPreContentView',
+            MVCEvents::PRE_CONTENT_VIEW => 'onPreContentView',
         ];
     }
 
