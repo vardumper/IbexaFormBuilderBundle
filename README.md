@@ -1,10 +1,15 @@
 <!-- Header logos: no <table> — GitHub strips inline styles from table/tr/td,
      so border:none never reaches the browser and cells render with a 1px outline.
-     A centered <p> with inline-block images keeps the logo borderless. -->
+     A centered <p> with inline-block images keeps both logos borderless. -->
 <p align="center">
-  <a href="https://ibexa.co" target="_blank">
-    <img src="https://vardumper.github.io/extended-htmldocument/logo-ibexa.svg" style="display:inline-block; vertical-align:top; height:85px; width:auto; max-width:300px;" alt="Ibexa Logo" />
+  <a href="https://cohesivo.com" target="_blank">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://cohesivo.com/frontend/images/svg/logotypes/cohesivo-by-ibexa-logo-icon-gradient-name-white.svg" />
+      <img src="https://cohesivo.com/frontend/images/svg/logotypes/cohesivo-by-ibexa-logo-icon-gradient-name-dark.svg" style="display:inline-block; vertical-align:top; height:85px; width:auto; max-width:300px;" alt="Cohesivo Logo" />
+    </picture>
   </a>
+  <!-- Form icon: Flaticon https://www.flaticon.com/free-icon/form_8898688 -->
+  <img src="src/Resources/badges/form.png" style="display:inline-block; vertical-align:top; margin-left:12px; height:85px; width:auto; max-width:220px;" alt="Form Icon" />
 </p>
 <h1 align="center">IbexaFormBuilderBundle</h1>
 
