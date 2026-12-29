@@ -1,0 +1,76 @@
+'use strict';
+const assert = require('node:assert');
+const api = require('../../src/Resources/public/js/field-editor-grouping.js');
+
+const tests = [];
+function test(name, fn) { tests.push([name, fn]); }
+
+test('classifies identity, presentation, type, validation, html, accessibility, advanced', () => {
+    assert.strictEqual(api.classify('input', 'name'), 'identity');
+    assert.strictEqual(api.classify('input', 'hide_label'), 'presentation');
+    assert.strictEqual(api.classify('input', 'type'), 'type');
+    assert.strictEqual(api.classify('input', 'constraints'), 'validation');
+    assert.strictEqual(api.classify('input', 'accept'), 'html');
+    assert.strictEqual(api.classify('input', 'id'), 'html');
+    assert.strictEqual(api.classify('input', 'role'), 'accessibility');
+    assert.strictEqual(api.classify('input', 'aria_label'), 'accessibility');
+    assert.strictEqual(api.classify('input', 'data_attributes'), 'advanced');
+    assert.strictEqual(api.classify('input', 'unknown_field'), 'advanced');
+});
+
+test('form submission fields are main, notification fields conditional on submission_action', () => {
+    assert.strictEqual(api.classify('form', 'submission_action'), 'type');
+    assert.strictEqual(api.classify('form', 'notification_email'), 'type');
+    assert.strictEqual(api.isVisibleByConditionals('form', 'notification_email', { submission_action: 'store' }), false);
+    assert.strictEqual(api.isVisibleByConditionals('form', 'notification_email', { submission_action: 'email' }), true);
+    assert.strictEqual(api.isVisibleByConditionals('form', 'notification_email', { submission_action: 'both' }), true);
+    assert.strictEqual(api.isVisibleByConditionals('form', 'notification_email', {}), true); // unset: show
+});
+
+test('input type conditionals hide irrelevant fields', () => {
+    assert.strictEqual(api.isVisibleByConditionals('input', 'accept', { type: 'text' }), false);
+    assert.strictEqual(api.isVisibleByConditionals('input', 'accept', { type: 'file' }), true);
+    assert.strictEqual(api.isVisibleByConditionals('input', 'checked', { type: 'text' }), false);
+    assert.strictEqual(api.isVisibleByConditionals('input', 'checked', { type: 'checkbox' }), true);
+    assert.strictEqual(api.isVisibleByConditionals('input', 'min', { type: 'text' }), false);
+    assert.strictEqual(api.isVisibleByConditionals('input', 'min', { type: 'number' }), true);
+    assert.strictEqual(api.isVisibleByConditionals('input', 'formaction', { type: 'text' }), false);
+    assert.strictEqual(api.isVisibleByConditionals('input', 'formaction', { type: 'submit' }), true);
+    assert.strictEqual(api.isVisibleByConditionals('input', 'placeholder', { type: 'text' }), true); // unconditional
+});
+
+test('native attributes suppress their aria twins, never auto-sync', () => {
+    assert.strictEqual(api.isSuppressedByNative('aria_hidden', { hidden: true }), true);
+    assert.strictEqual(api.isSuppressedByNative('aria_hidden', { hidden: false }), false);
+    assert.strictEqual(api.isSuppressedByNative('aria_disabled', { disabled: '1' }), true);
+    assert.strictEqual(api.isSuppressedByNative('aria_required', { required: 'on' }), true);
+    assert.strictEqual(api.isSuppressedByNative('aria_checked', { checked: true }), true);
+    assert.strictEqual(api.isSuppressedByNative('aria_label', { hidden: true }), false);
+});
+
+test('localStorage persistence round-trips per type and section', () => {
+    const store = {};
+    const storage = {
+        getItem: (k) => (k in store ? store[k] : null),
+        setItem: (k, v) => { store[k] = v; },
+    };
+    assert.strictEqual(api.loadOpenState(storage, 'input', 'accessibility'), null);
+    api.saveOpenState(storage, 'input', 'accessibility', true);
+    assert.strictEqual(api.loadOpenState(storage, 'input', 'accessibility'), true);
+    api.saveOpenState(storage, 'input', 'accessibility', false);
+    assert.strictEqual(api.loadOpenState(storage, 'input', 'accessibility'), false);
+    assert.strictEqual(api.loadOpenState(storage, 'textarea', 'accessibility'), null);
+});
+
+test('parses type and field from Ibexa input names', () => {
+    const name = 'content_edit[fields][form_builder_input][form_builder_type][first]';
+    assert.strictEqual(api.typeFromName(name), 'input');
+    assert.strictEqual(api.fieldFromName(name), 'type');
+});
+
+let failed = 0;
+for (const [name, fn] of tests) {
+    try { fn(); console.log('✓', name); }
+    catch (e) { failed++; console.error('✗', name, '-', e.message); }
+}
+process.exit(failed ? 1 : 0);

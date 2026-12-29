@@ -1,0 +1,256 @@
+/**
+ * Form Builder field-editor grouping.
+ *
+ * Post-processes the Ibexa Admin UI content-edit form for form_builder_*
+ * content types: splits the flat field list into a main column (Identity,
+ * Presentation, type-specific, Validation) and a sidebar column of
+ * <details> blocks (Validation, HTML, Accessibility, Advanced), hides
+ * fields that only make sense for a specific value of another field
+ * (preserving their values), suppresses aria_* rows whose native HTML
+ * attribute is set, and remembers <details> open/close state in
+ * localStorage. Pure logic is exported for Node tests; the DOM part only
+ * runs in a browser.
+ */
+(function (global) {
+    'use strict';
+
+    var STORAGE_PREFIX = 'form_builder_editor:';
+
+    // Sections in fixed order. "main" sections render in the main column,
+    // the rest in the sidebar as <details> blocks.
+    var SECTIONS = [
+        { id: 'identity', label: 'Identity', main: true },
+        { id: 'presentation', label: 'Presentation', main: true },
+        { id: 'type', label: 'Type-specific', main: true },
+        { id: 'validation', label: 'Validation', main: true },
+        { id: 'html', label: 'HTML attributes', main: false },
+        { id: 'accessibility', label: 'Accessibility (ARIA)', main: false },
+        { id: 'advanced', label: 'Advanced', main: false },
+    ];
+
+    var IDENTITY = ['name', 'label', 'helper_text', 'order'];
+    var PRESENTATION = ['hide_label', 'label_wrap', 'label_after'];
+    var GLOBAL_HTML = ['id', 'class', 'style', 'title', 'lang', 'dir', 'tabindex', 'accesskey', 'hidden', 'draggable', 'translate', 'slot'];
+    var ADVANCED = ['data_attributes', 'alpine_attributes'];
+
+    // Type-specific main fields per content type (plan §7). Validation
+    // fields are listed separately so they can move to the sidebar when
+    // they are not the type's main concern.
+    var TYPE_MAIN = {
+        form: ['method', 'submission_action', 'notification_email', 'notification_email_cc', 'notification_email_bcc', 'email_subject'],
+        input: ['type', 'value', 'placeholder', 'pattern', 'required', 'disabled', 'readonly', 'checked', 'multiple', 'autocomplete', 'autocorrect', 'maxlength', 'minlength', 'size', 'min', 'max', 'step'],
+        textarea: ['placeholder', 'autocomplete', 'required', 'disabled', 'readonly', 'rows', 'cols'],
+        select: ['autocomplete', 'disabled', 'multiple', 'required', 'size'],
+        option: ['disabled', 'selected'],
+        optgroup: ['disabled'],
+        fieldset: ['disabled'],
+        horizontal_group: [],
+        button: ['type', 'value', 'disabled'],
+        datalist: [],
+        output: ['default_value', 'for', 'form_owner'],
+        progress: ['value', 'max'],
+        meter: ['value', 'min', 'max', 'low', 'high', 'optimum', 'form_owner'],
+    };
+    var TYPE_VALIDATION = {
+        form: [],
+        input: ['constraints'],
+        textarea: ['maxlength', 'minlength', 'constraints'],
+        select: ['constraints'],
+        option: [], optgroup: [], fieldset: [], horizontal_group: [],
+        button: [], datalist: [], output: [], progress: [], meter: [],
+    };
+    // HTML attributes that are type-specific rather than global.
+    var TYPE_HTML = {
+        form: ['action', 'enctype', 'autocomplete', 'novalidate', 'target', 'accept_charset', 'autocorrect'],
+        input: ['accept', 'alt', 'src', 'height', 'width', 'list', 'dirname', 'form_owner', 'formaction', 'formenctype', 'formmethod', 'formnovalidate', 'formtarget', 'popovertarget', 'popovertargetaction', 'autocapitalize', 'autofocus', 'contenteditable', 'inputmode', 'spellcheck'],
+        textarea: ['wrap', 'autocorrect', 'dirname', 'form_owner', 'autocapitalize', 'autofocus', 'contenteditable', 'inputmode', 'spellcheck', 'popover'],
+        select: ['autocorrect', 'form_owner', 'autocapitalize', 'autofocus', 'contenteditable', 'inputmode', 'spellcheck', 'popover'],
+        option: ['autocapitalize', 'contenteditable', 'inputmode', 'spellcheck', 'popover'],
+        optgroup: ['autocapitalize', 'contenteditable', 'inputmode', 'spellcheck', 'popover'],
+        fieldset: ['autocorrect', 'form_owner', 'autocapitalize', 'autofocus', 'contenteditable', 'inputmode', 'spellcheck', 'popover'],
+        horizontal_group: [],
+        button: ['autofocus', 'autocorrect', 'form_owner', 'formaction', 'formenctype', 'formmethod', 'formnovalidate', 'formtarget', 'popovertarget', 'popovertargetaction', 'command', 'commandfor', 'autocapitalize', 'contenteditable', 'inputmode', 'spellcheck'],
+        datalist: ['id', 'class', 'style', 'hidden'],
+        output: ['id', 'class', 'style', 'hidden'],
+        progress: ['id', 'class', 'style', 'hidden'],
+        meter: ['id', 'class', 'style', 'hidden'],
+    };
+
+    function classify(type, field) {
+        if (IDENTITY.indexOf(field) !== -1) return 'identity';
+        if (PRESENTATION.indexOf(field) !== -1) return 'presentation';
+        if ((TYPE_MAIN[type] || []).indexOf(field) !== -1) return 'type';
+        if ((TYPE_VALIDATION[type] || []).indexOf(field) !== -1) return 'validation';
+        if (field === 'role' || field.indexOf('aria_') === 0) return 'accessibility';
+        if (ADVANCED.indexOf(field) !== -1) return 'advanced';
+        if (GLOBAL_HTML.indexOf(field) !== -1 || (TYPE_HTML[type] || []).indexOf(field) !== -1) return 'html';
+        return 'advanced'; // unknown fields: never lose them, park in Advanced
+    }
+
+    // Conditional visibility: hide dependent fields unless the controller
+    // field has one of the allowed values. Values are preserved (rows are
+    // hidden with CSS, never removed or cleared).
+    var CONDITIONALS = [
+        { controller: 'type', field: 'accept', allowed: ['file'] },
+        { controller: 'type', field: 'alt', allowed: ['image'] },
+        { controller: 'type', field: 'src', allowed: ['image'] },
+        { controller: 'type', field: 'height', allowed: ['image'] },
+        { controller: 'type', field: 'width', allowed: ['image'] },
+        { controller: 'type', field: 'checked', allowed: ['checkbox', 'radio'] },
+        { controller: 'type', field: 'multiple', allowed: ['email', 'file'] },
+        { controller: 'type', field: 'min', allowed: ['number', 'range', 'date', 'time', 'datetime-local', 'month', 'week'] },
+        { controller: 'type', field: 'max', allowed: ['number', 'range', 'date', 'time', 'datetime-local', 'month', 'week'] },
+        { controller: 'type', field: 'step', allowed: ['number', 'range', 'date', 'time', 'datetime-local', 'month', 'week'] },
+        { controller: 'type', field: 'formaction', allowed: ['submit', 'image'] },
+        { controller: 'type', field: 'formenctype', allowed: ['submit', 'image'] },
+        { controller: 'type', field: 'formmethod', allowed: ['submit', 'image'] },
+        { controller: 'type', field: 'formnovalidate', allowed: ['submit', 'image'] },
+        { controller: 'type', field: 'formtarget', allowed: ['submit', 'image'] },
+        { controller: 'submission_action', field: 'notification_email', allowed: ['email', 'both'] },
+        { controller: 'submission_action', field: 'notification_email_cc', allowed: ['email', 'both'] },
+        { controller: 'submission_action', field: 'notification_email_bcc', allowed: ['email', 'both'] },
+        { controller: 'submission_action', field: 'email_subject', allowed: ['email', 'both'] },
+    ];
+
+    function isVisibleByConditionals(type, field, values) {
+        var rules = CONDITIONALS.filter(function (r) { return r.field === field; });
+        if (!rules.length) return true;
+        var controllerValue = values[rules[0].controller];
+        if (controllerValue === undefined || controllerValue === '') return true; // no selection yet: show
+        return rules[0].allowed.indexOf(controllerValue) !== -1;
+    }
+
+    // Native HTML attribute -> aria_* field suppressed when the native
+    // attribute is set (plan §5). Native wins; never auto-sync.
+    var ARIA_SUPPRESSION = {
+        hidden: 'aria_hidden',
+        disabled: 'aria_disabled',
+        readonly: 'aria_readonly',
+        required: 'aria_required',
+        checked: 'aria_checked',
+        selected: 'aria_selected',
+    };
+
+    function isSuppressedByNative(field, values) {
+        for (var native in ARIA_SUPPRESSION) {
+            if (ARIA_SUPPRESSION[native] === field && isTruthy(values[native])) return true;
+        }
+        return false;
+    }
+
+    function isTruthy(v) {
+        return v === true || v === '1' || v === 'true' || v === 'on';
+    }
+
+    function storageKey(type, sectionId) {
+        return STORAGE_PREFIX + type + ':' + sectionId;
+    }
+
+    function loadOpenState(storage, type, sectionId) {
+        try {
+            var v = storage.getItem(storageKey(type, sectionId));
+            return v === null ? null : v === '1';
+        } catch (e) { return null; }
+    }
+
+    function saveOpenState(storage, type, sectionId, open) {
+        try { storage.setItem(storageKey(type, sectionId), open ? '1' : '0'); } catch (e) { /* storage unavailable */ }
+    }
+
+    // --- DOM layer (browser only) ---
+    function fieldFromName(name) {
+        var m = /\[form_builder_[a-z_]+\]\[form_builder_([a-z_0-9]+)\]/.exec(name || '');
+        return m ? m[1] : null;
+    }
+    function typeFromName(name) {
+        var m = /\[form_builder_([a-z_]+)\]\[form_builder_/.exec(name || '');
+        return m ? m[1] : null;
+    }
+    function readValue(row, field) {
+        var input = row.querySelector('input[name*="[form_builder_' + field + ']"], select[name*="[form_builder_' + field + ']"], textarea[name*="[form_builder_' + field + ']"]');
+        if (!input) return undefined;
+        if (input.type === 'checkbox') return input.checked;
+        return input.value;
+    }
+    function collectValues(rows) {
+        var values = {};
+        rows.forEach(function (row) {
+            var f = fieldFromName((row.querySelector('input, select, textarea') || {}).name);
+            if (f) values[f] = readValue(row, f);
+        });
+        return values;
+    }
+    function applyConditionalsAndSuppression(rows, type) {
+        var values = collectValues(rows);
+        rows.forEach(function (row) {
+            var f = fieldFromName((row.querySelector('input, select, textarea') || {}).name);
+            if (!f) return;
+            var hide = !isVisibleByConditionals(type, f, values) || isSuppressedByNative(f, values);
+            row.style.display = hide ? 'none' : '';
+            row.setAttribute('data-fb-hidden', hide ? '1' : '0');
+        });
+    }
+    function groupRows(form) {
+        var rows = Array.prototype.slice.call(form.querySelectorAll('.ibexa-field-edit.ibexa-form-field'));
+        var type = null;
+        rows.forEach(function (row) {
+            var n = (row.querySelector('input, select, textarea') || {}).name || '';
+            if (!type) type = typeFromName(n);
+        });
+        if (!type || type.indexOf('form_builder') === 0) return;
+        var bySection = {};
+        rows.forEach(function (row) {
+            var f = fieldFromName((row.querySelector('input, select, textarea') || {}).name);
+            if (!f) return;
+            (bySection[classify(type, f)] = bySection[classify(type, f)] || []).push(row);
+        });
+        var wrapper = document.createElement('div');
+        wrapper.className = 'fb-editor-layout';
+        var main = document.createElement('div'); main.className = 'fb-editor-main';
+        var sidebar = document.createElement('div'); sidebar.className = 'fb-editor-sidebar';
+        SECTIONS.forEach(function (section) {
+            var sectionRows = bySection[section.id] || [];
+            if (!sectionRows.length) return;
+            if (section.main) {
+                sectionRows.forEach(function (r) { main.appendChild(r); });
+            } else {
+                var details = document.createElement('details');
+                details.className = 'fb-editor-section';
+                details.dataset.fbSection = section.id;
+                var saved = loadOpenState(window.localStorage, type, section.id);
+                details.open = saved === null ? false : saved;
+                details.addEventListener('toggle', function () {
+                    saveOpenState(window.localStorage, type, section.id, details.open);
+                });
+                var summary = document.createElement('summary');
+                summary.textContent = section.label;
+                details.appendChild(summary);
+                sectionRows.forEach(function (r) { details.appendChild(r); });
+                sidebar.appendChild(details);
+            }
+        });
+        var first = rows[0];
+        wrapper.appendChild(main); wrapper.appendChild(sidebar);
+        first.parentNode.insertBefore(wrapper, first);
+        applyConditionalsAndSuppression(rows, type);
+        form.addEventListener('change', function () { applyConditionalsAndSuppression(rows, type); });
+    }
+    function init() {
+        document.querySelectorAll('form').forEach(function (form) {
+            if (form.querySelector('[name*="[form_builder_"]')) groupRows(form);
+        });
+    }
+
+    var api = {
+        SECTIONS: SECTIONS, CONDITIONALS: CONDITIONALS, ARIA_SUPPRESSION: ARIA_SUPPRESSION,
+        classify: classify, isVisibleByConditionals: isVisibleByConditionals,
+        isSuppressedByNative: isSuppressedByNative, isTruthy: isTruthy,
+        storageKey: storageKey, loadOpenState: loadOpenState, saveOpenState: saveOpenState,
+        fieldFromName: fieldFromName, typeFromName: typeFromName, init: init,
+    };
+    if (typeof module !== 'undefined' && module.exports) module.exports = api;
+    global.FormBuilderFieldEditor = api;
+    if (typeof document !== 'undefined' && document.addEventListener) {
+        document.addEventListener('DOMContentLoaded', init);
+    }
+})(typeof window !== 'undefined' ? window : globalThis);
