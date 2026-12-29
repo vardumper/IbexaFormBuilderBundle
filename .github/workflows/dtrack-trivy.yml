@@ -64,10 +64,11 @@ jobs:
           else
             TREE="ibexa-6"
           fi
-          curl --fail -L -X "POST" "${{ secrets.DTRACK_API_URL }}" \
+          curl --fail -s -L -X "POST" "${{ secrets.DTRACK_API_URL }}" \
            -H "X-Api-Key: ${{ secrets.DTRACK_API_KEY }}" \
            -F "autoCreate=true" \
            -F "projectName=ibexa-form-builder-bundle-${TREE}" \
            -F "projectVersion=${TREE}" \
            -F "parentUUID=${{ secrets.DTRACK_PARENT_UID }}" \
-           -F "bom=@sbom.json"
+           -F "bom=@sbom.json" | tee /tmp/dtrack-upload.json
+          cat /tmp/dtrack-upload.json
