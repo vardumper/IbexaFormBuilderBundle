@@ -47,10 +47,16 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
             'progress' => 'paragraph-alt.svg',
             'meter' => 'text.svg',
         ] as $shortIdentifier => $icon) {
-            $container->setParameter(
-                'ibexa.site_access.config.default.content_type.form_builder_' . $shortIdentifier,
-                ['thumbnail' => '/bundles/vardumperibexaformbuilder/icons/' . $icon],
-            );
+            // Both scopes: the Admin UI resolves content_type thumbnails
+            // for the admin_group siteaccess, which the core bundle's
+            // Flex recipe configures with /bundles/ibexaformbuilder/
+            // paths; 'default' covers front-end / no-siteaccess lookups.
+            foreach (['default', 'admin_group'] as $scope) {
+                $container->setParameter(
+                    'ibexa.site_access.config.' . $scope . '.content_type.form_builder_' . $shortIdentifier,
+                    ['thumbnail' => '/bundles/vardumperibexaformbuilder/icons/' . $icon],
+                );
+            }
         }
     }
 
