@@ -28,7 +28,7 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
         $loader = new YamlFileLoader($container, new FileLocator(\dirname(__DIR__) . '/Resources/config'));
         $loader->load('services.yaml');
 
-        $this->configureFormsMenu($container);
+        $this->configureFormsMenu($container, $config['forms_location_id']);
 
         // Registered in load(), not prepend(): prepend() runs before every
         // extension's load(), so Ibexa's own FormBuilder extension would
@@ -70,10 +70,15 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
     /**
      * Adds the "Forms" main-menu item only when Ibexa's own
      * FormBuilderBundle is not registered — it adds the item itself.
-     * Without it, fall back to the same default forms_location_id (55)
-     * the core bundle ships, unless the application configured one.
+     * Without it, expose the bundle's forms_location_id (default 55,
+     * the same default the core bundle ships) as the
+     * form_builder.forms_location_id site-access parameter.
+     *
+     * This is deliberately a bundle config option rather than
+     * ibexa.system.*.form_builder.*: that config node only exists
+     * when the core FormBuilderBundle registers it.
      */
-    private function configureFormsMenu(ContainerBuilder $container): void
+    private function configureFormsMenu(ContainerBuilder $container, int $formsLocationId): void
     {
         $bundles = $container->hasParameter('kernel.bundles') ? $container->getParameter('kernel.bundles') : [];
         if (\in_array('Ibexa\Bundle\FormBuilder\IbexaFormBuilderBundle', $bundles, true)) {
@@ -83,10 +88,10 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
         }
 
         foreach (['default', 'admin_group'] as $scope) {
-            $parameter = 'ibexa.site_access.config.' . $scope . '.form_builder.forms_location_id';
-            if (!$container->hasParameter($parameter)) {
-                $container->setParameter($parameter, 55);
-            }
+            $container->setParameter(
+                'ibexa.site_access.config.' . $scope . '.form_builder.forms_location_id',
+                $formsLocationId,
+            );
         }
     }
 

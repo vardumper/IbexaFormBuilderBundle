@@ -52,14 +52,13 @@ it('removes the Forms menu listener when the core FormBuilderBundle is registere
         ->and($container->hasParameter('ibexa.site_access.config.default.form_builder.forms_location_id'))->toBeFalse();
 });
 
-it('does not override an already configured forms_location_id', function () {
+it('uses a custom forms_location_id from bundle config', function () {
     $container = new ContainerBuilder();
     $container->setParameter('kernel.bundles', []);
-    $container->setParameter('ibexa.site_access.config.default.form_builder.forms_location_id', 42);
-    (new IbexaFormBuilderExtension())->load([[]], $container);
+    (new IbexaFormBuilderExtension())->load([['forms_location_id' => 54]], $container);
 
-    expect($container->getParameter('ibexa.site_access.config.default.form_builder.forms_location_id'))->toBe(42)
-        ->and($container->getParameter('ibexa.site_access.config.admin_group.form_builder.forms_location_id'))->toBe(55);
+    expect($container->getParameter('ibexa.site_access.config.default.form_builder.forms_location_id'))->toBe(54)
+        ->and($container->getParameter('ibexa.site_access.config.admin_group.form_builder.forms_location_id'))->toBe(54);
 });
 
 it('prepend() registers doctrine ORM attribute mapping for IbexaFormBuilder', function () {

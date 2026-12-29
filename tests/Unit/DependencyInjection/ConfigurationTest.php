@@ -17,6 +17,23 @@ it('accepts a custom from_email', function () {
     expect($config['from_email'])->toBe('noreply@example.com');
 });
 
+it('has forms_location_id 55 by default', function () {
+    $processor = new Processor();
+    $config = $processor->processConfiguration(new Configuration(), [[]]);
+    expect($config['forms_location_id'])->toBe(55);
+});
+
+it('accepts a custom forms_location_id', function () {
+    $processor = new Processor();
+    $config = $processor->processConfiguration(new Configuration(), [['forms_location_id' => 54]]);
+    expect($config['forms_location_id'])->toBe(54);
+});
+
+it('rejects a non-positive forms_location_id', function () {
+    $processor = new Processor();
+    $processor->processConfiguration(new Configuration(), [['forms_location_id' => 0]]);
+})->throws(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+
 it('last config wins on multi-config merge', function () {
     $processor = new Processor();
     $config = $processor->processConfiguration(new Configuration(), [
