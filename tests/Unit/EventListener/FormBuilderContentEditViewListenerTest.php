@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+use Ibexa\ContentForms\Content\View\ContentEditView;
+use Ibexa\Contracts\Core\Repository\Values\Content\Content;
+use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
+use Ibexa\Core\MVC\Symfony\Event\PreContentViewEvent;
+use Ibexa\Core\MVC\Symfony\View\BaseView;
+use vardumper\IbexaFormBuilderBundle\EventListener\FormBuilderContentEditViewListener;
+
+function formBuilderEditView(string $contentTypeIdentifier): ContentEditView
+{
+    $contentType = testMock(ContentType::class);
+    $contentType->method('getIdentifier')->willReturn($contentTypeIdentifier);
+
+    $content = testMock(Content::class);
+    $content->method('getContentType')->willReturn($contentType);
+
+    $view = new ContentEditView();
+    $view->setTemplateIdentifier('@ibexadesign/content/widget/content_edit.html.twig');
+    $view->setContent($content);
+
+    return $view;
+}
+
+it('swaps the edit template for form_builder_* content types', function (): void {
+    $view = formBuilderEditView('form_builder_input');
+
+    (new FormBuilderContentEditViewListener())->onPreContentView(new PreContentViewEvent($view));
+
+    expect($view->getTemplateIdentifier())->toBe(FormBuilderContentEditViewListener::TEMPLATE);
+});
+
+it('leaves other content types on the stock template', function (): void {
+    $view = formBuilderEditView('article');
+
+    (new FormBuilderContentEditViewListener())->onPreContentView(new PreContentViewEvent($view));
+
+    expect($view->getTemplateIdentifier())->toBe('@ibexadesign/content/widget/content_edit.html.twig');
+});
+
+it('ignores non-edit views', function (): void {
+    $view = testMock(BaseView::class);
+    $view->expects($this->never())->method('setTemplateIdentifier');
+
+    (new FormBuilderContentEditViewListener())->onPreContentView(new PreContentViewEvent($view));
+
+    expect($view->getTemplateIdentifier())->toBeNull();
+});
