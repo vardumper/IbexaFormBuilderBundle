@@ -19,6 +19,8 @@ use Ibexa\Core\FieldType\Checkbox\Value as CheckboxValue;
 use Ibexa\Core\FieldType\Selection\Value as SelectionValue;
 use Ibexa\Core\FieldType\TextLine\Value as TextLineValue;
 use Ibexa\Core\Repository\ContentService;
+use Ibexa\Core\Repository\Values\Content\Content as RealContent;
+use Ibexa\Core\Repository\Values\Content\VersionInfo as RealVersionInfo;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -53,6 +55,35 @@ function makeFormBuilderMock(): FormBuilderInterface
     $builder->method('getForm')->willReturn($form);
 
     return $builder;
+}
+
+/** @param Field[] $fields */
+function makeRealContent(array $fields, string $contentTypeIdentifier): RealContent
+{
+    $contentType = testMock(ContentType::class);
+    (new ReflectionProperty(ContentType::class, 'identifier'))->setValue($contentType, $contentTypeIdentifier);
+
+    $contentInfo = new ContentInfo([
+        'id' => 1,
+        'contentTypeId' => 1,
+        'name' => 'Test',
+        'sectionId' => 1,
+        'currentVersionNo' => 1,
+        'published' => true,
+        'ownerId' => 1,
+        'modificationDate' => new DateTimeImmutable(),
+        'publishedDate' => new DateTimeImmutable(),
+        'remoteId' => 'test',
+        'mainLanguageCode' => 'eng-GB',
+        'status' => ContentInfo::STATUS_PUBLISHED,
+        'isHidden' => false,
+    ]);
+
+    return new RealContent([
+        'versionInfo' => new RealVersionInfo(['contentInfo' => $contentInfo]),
+        'contentType' => $contentType,
+        'internalFields' => $fields,
+    ]);
 }
 
 it('createForm returns a FormInterface for an empty structure', function (): void {
@@ -561,4 +592,146 @@ it('getFormStructure keeps an explicit label over default_value on submit button
     $structure = $factory->getFormStructure(78);
 
     expect($structure['fields'][0]['options']['label'])->toBe('Go');
+});
+
+it('createForm passes form-level attr, enctype and novalidate to the builder', function (): void {
+    $builder = makeFormBuilderMock();
+    $capturedOptions = [];
+
+    $formFactory = testMock(FormFactoryInterface::class);
+    $formFactory->method('createBuilder')->willReturnCallback(
+        static function (mixed $type, mixed $data, array $options) use ($builder, &$capturedOptions): FormBuilderInterface {
+            $capturedOptions = $options;
+
+            return $builder;
+        },
+    );
+
+    $factory = makeContentFormFactory(formFactory: $formFactory);
+    $factory->createForm([
+        'formName' => 'contact',
+        'method' => 'POST',
+        'attr' => ['class' => 'form--contact', 'aria-label' => 'Contact form', 'accept-charset' => 'utf-8'],
+        'enctype' => 'multipart/form-data',
+        'novalidate' => true,
+        'fields' => [],
+    ], '/submit');
+
+    expect($capturedOptions['attr']['class'])->toBe('form--contact')
+        ->and($capturedOptions['attr']['aria-label'])->toBe('Contact form')
+        ->and($capturedOptions['attr']['accept-charset'])->toBe('utf-8')
+        ->and($capturedOptions['attr']['name'])->toBe('contact')
+        ->and($capturedOptions['enctype'])->toBe('multipart/form-data')
+        ->and($capturedOptions['novalidate'])->toBeTrue();
+});
+
+it('createForm propagates choice_attr and selected choice data', function (): void {
+    $addedOptions = [];
+    $builder = makeFormBuilderMock();
+    $builder->method('add')->willReturnCallback(
+        static function (mixed $name, mixed $type, array $options) use ($builder, &$addedOptions): FormBuilderInterface {
+            $addedOptions = $options;
+
+            return $builder;
+        },
+    );
+
+    $formFactory = testMock(FormFactoryInterface::class);
+    $formFactory->method('createBuilder')->willReturn($builder);
+
+    $factory = makeContentFormFactory(formFactory: $formFactory);
+    $factory->createForm([
+        'formName' => 'test',
+        'method' => 'POST',
+        'fields' => [
+            [
+                'identifier' => 'colour',
+                'typeClass' => \Symfony\Component\Form\Extension\Core\Type\ChoiceType::class,
+                'options' => ['label' => 'Colour', 'attr' => [], 'row_attr' => []],
+                'choices' => ['Red' => 'red', 'Blue' => 'blue'],
+                'choice_attr' => ['blue' => ['disabled' => true]],
+                'choice_data' => ['red'],
+            ],
+        ],
+    ], '/action');
+
+    expect($addedOptions['choices'])->toBe(['Red' => 'red', 'Blue' => 'blue'])
+        ->and($addedOptions['data'])->toBe('red')
+        ->and($addedOptions['choice_attr']('Blue', 'blue'))->toBe(['disabled' => true])
+        ->and($addedOptions['choice_attr']('Red', 'red'))->toBe([]);
+});
+
+it('determineTypeClass maps image, month, week and datetime-local to TextType', function (string $type, int $index): void {
+    $contentTypeService = testMock(ContentTypeService::class);
+    $definition = testMock(FieldDefinition::class);
+    $definition->method('getFieldSettings')->willReturn(['options' => ['image', 'month', 'week', 'datetime-local']]);
+    $contentType = testMock(ContentType::class);
+    $contentType->method('getFieldDefinition')->willReturn($definition);
+    $contentTypeService->method('loadContentType')->willReturn($contentType);
+
+    $content = makeRealContent([
+        new Field(['fieldDefIdentifier' => 'type', 'languageCode' => 'eng-GB', 'value' => new SelectionValue([$index])]),
+    ], 'form_builder_input');
+
+    $factory = new ContentFormFactory(
+        testMock(ContentService::class),
+        testMock(LocationService::class),
+        $contentTypeService,
+        testMock(FormFactoryInterface::class),
+        testMock(TagAwareCacheInterface::class),
+        new ConstraintResolver(),
+    );
+
+    $method = new ReflectionMethod($factory, 'determineTypeClass');
+
+    expect($method->invoke($factory, $content))->toBe(\Symfony\Component\Form\Extension\Core\Type\TextType::class);
+})->with([['image', 0], ['month', 1], ['week', 2], ['datetime-local', 3]]);
+
+it('buildFieldOptions passes through previously dropped attributes', function (): void {
+    $contentTypeService = testMock(ContentTypeService::class);
+    $definition = testMock(FieldDefinition::class);
+    $definition->method('getFieldSettings')->willReturn([]);
+    $contentType = testMock(ContentType::class);
+    $contentType->method('getFieldDefinition')->willReturnCallback(
+        static function (string $identifier) use ($definition): FieldDefinition {
+            (new ReflectionProperty(FieldDefinition::class, 'fieldTypeIdentifier'))->setValue($definition, 'ibexa_string');
+
+            return $definition;
+        },
+    );
+    $contentTypeService->method('loadContentType')->willReturn($contentType);
+
+    $fields = [
+        new Field(['fieldDefIdentifier' => 'form_builder_accesskey', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('k')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_autocapitalize', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('words')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_contenteditable', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('plaintext-only')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_spellcheck', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('false')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_alt', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('A picture')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_src', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('https://example.test/p.png')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_height', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('40')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_width', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('60')]),
+    ];
+
+    $content = makeRealContent($fields, 'form_builder_input');
+
+    $factory = new ContentFormFactory(
+        testMock(ContentService::class),
+        testMock(LocationService::class),
+        $contentTypeService,
+        testMock(FormFactoryInterface::class),
+        testMock(TagAwareCacheInterface::class),
+        new ConstraintResolver(),
+    );
+
+    $method = new ReflectionMethod($factory, 'buildFieldOptions');
+    $options = $method->invoke($factory, $content, \Symfony\Component\Form\Extension\Core\Type\TextType::class);
+
+    expect($options['attr']['accesskey'])->toBe('k')
+        ->and($options['attr']['autocapitalize'])->toBe('words')
+        ->and($options['attr']['contenteditable'])->toBe('plaintext-only')
+        ->and($options['attr']['spellcheck'])->toBe('false')
+        ->and($options['attr']['alt'])->toBe('A picture')
+        ->and($options['attr']['src'])->toBe('https://example.test/p.png')
+        ->and($options['attr']['height'])->toBe('40')
+        ->and($options['attr']['width'])->toBe('60');
 });

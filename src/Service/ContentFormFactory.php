@@ -51,6 +51,9 @@ class ContentFormFactory
                 return [
                     'formName' => $content->getFieldValue('name') ? $content->getFieldValue('name')->__toString() ?: 'form' : 'form',
                     'method' => $content->getFieldValue('method') ? $content->getFieldValue('method')->__toString() : 'POST',
+                    'attr' => $this->extractFormAttributes($content),
+                    'enctype' => $this->extractFormValue($content, 'enctype'),
+                    'novalidate' => (bool) $this->extractFormValue($content, 'novalidate'),
                     'modificationDate' => $content->contentInfo->modificationDate,
                     'fields' => $this->extractFieldsStructure($mainLocation),
                 ];
@@ -64,16 +67,115 @@ class ContentFormFactory
      */
     public function createForm(array $structure, string $action): FormInterface
     {
-        /** @var FormBuilderInterface<mixed> $builder */
-        $builder = $this->formFactory->createBuilder(FormType\FormType::class, null, [
-            'attr' => ['name' => $structure['formName']],
+        $options = [
+            'attr' => \array_merge($structure['attr'] ?? [], ['name' => $structure['formName']]),
             'action' => $action,
             'method' => $structure['method'],
-        ]);
+        ];
+
+        if (!empty($structure['enctype'])) {
+            $options['enctype'] = $structure['enctype'];
+        }
+
+        if (!empty($structure['novalidate'])) {
+            $options['novalidate'] = true;
+        }
+
+        /** @var FormBuilderInterface<mixed> $builder */
+        $builder = $this->formFactory->createBuilder(FormType\FormType::class, null, $options);
 
         $this->buildFormFromStructure($builder, $structure['fields']);
 
         return $builder->getForm();
+    }
+
+    /**
+     * Form-level HTML/ARIA attributes from the form content item, as Symfony
+     * `attr` options. `enctype`/`novalidate` are FormType options, not attrs,
+     * and are handled separately by createForm().
+     *
+     * @return array<string, mixed>
+     */
+    private function extractFormAttributes(Content $content): array
+    {
+        $attr = [];
+
+        foreach (['accept_charset', 'autocomplete', 'autocorrect', 'target', 'id', 'class', 'style', 'title', 'lang', 'dir', 'tabindex', 'accesskey', 'slot'] as $key) {
+            $value = $this->extractFormValue($content, $key);
+            if ($value !== null && $value !== '') {
+                $attr[\str_replace('_', '-', $key)] = $value;
+            }
+        }
+
+        foreach (['hidden', 'draggable'] as $key) {
+            if ($this->extractFormValue($content, $key)) {
+                $attr[$key] = $key;
+            }
+        }
+
+        $translate = $this->extractFormValue($content, 'translate');
+        if ($translate !== null && $translate !== '') {
+            $attr['translate'] = $translate;
+        }
+
+        foreach ($this->extractFormValue($content, 'data_attributes') ?? [] as $row) {
+            $name = \trim((string) ($row['name'] ?? ''));
+            if ($name !== '') {
+                $attr['data-' . $name] = $row['value'] ?? '';
+            }
+        }
+
+        foreach ($this->extractFormValue($content, 'alpine_attributes') ?? [] as $row) {
+            $directive = \trim((string) ($row['directive'] ?? ''));
+            if ($directive !== '') {
+                $attr[$directive] = $row['value'] ?? '';
+            }
+        }
+
+        /** Generic aria_* → aria-* (same rule as buildFieldOptions). */
+        foreach (['aria_label', 'aria_invalid', 'aria_live', 'aria_atomic', 'aria_relevant', 'aria_details', 'aria_keyshortcuts', 'aria_roledescription'] as $key) {
+            $value = $this->extractFormValue($content, $key);
+            if ($value !== null && $value !== '') {
+                $attr['aria-' . \str_replace('_', '-', \substr($key, 5))] = $value;
+            }
+        }
+
+        return $attr;
+    }
+
+    /** Read one form-level field value as a scalar, bool, or matrix rows. */
+    private function extractFormValue(Content $content, string $key): mixed
+    {
+        $value = $content->getFieldValue($key);
+        if ($value === null) {
+            return null;
+        }
+
+        if (isset($value->bool)) {
+            return (bool) $value->bool;
+        }
+
+        if (isset($value->selection) && \is_array($value->selection) && isset($value->selection[0])) {
+            $contentType = $this->loadContentType((int) $content->contentInfo->contentTypeId);
+            $definition = $contentType->getFieldDefinition($key) ?? $contentType->getFieldDefinition('form_builder_' . $key);
+            $settings = $definition?->getFieldSettings() ?? [];
+
+            return $settings['options'][$value->selection[0]] ?? null;
+        }
+
+        if (isset($value->rows) && \is_array($value->rows)) {
+            $rows = [];
+            foreach ($value->rows as $row) {
+                $cells = $row->cells ?? [];
+                if (!empty(\array_filter(\array_map('strval', $cells)))) {
+                    $rows[] = $cells;
+                }
+            }
+
+            return $rows;
+        }
+
+        return \trim((string) $value);
     }
 
     /** @return list<array<string, mixed>> */
@@ -95,7 +197,7 @@ class ContentFormFactory
             ];
 
             if ($typeClass === FormType\ChoiceType::class) {
-                $fieldData['choices'] = $this->buildChoicesFromChildren($childLocation);
+                [$fieldData['choices'], $fieldData['choice_attr'], $fieldData['choice_data']] = $this->buildChoicesFromChildren($childLocation);
             }
 
             if ($typeClass === FormType\FormType::class) {
@@ -126,6 +228,15 @@ class ContentFormFactory
 
             if (isset($fieldData['choices'])) {
                 $options['choices'] = $fieldData['choices'];
+            }
+
+            if (!empty($fieldData['choice_attr'])) {
+                $choiceAttr = $fieldData['choice_attr'];
+                $options['choice_attr'] = static fn (mixed $label, mixed $value): array => $choiceAttr[(string) $value] ?? [];
+            }
+
+            if (!empty($fieldData['choice_data'])) {
+                $options['data'] = \count($fieldData['choice_data']) === 1 ? $fieldData['choice_data'][0] : $fieldData['choice_data'];
             }
 
             if ($fieldData['typeClass'] === FormType\FormType::class && isset($fieldData['children'])) {
@@ -177,6 +288,11 @@ class ContentFormFactory
         }
 
         $type = $fieldSettings['options'][$field];
+        /** Symfony has no ImageType/MonthType/WeekType and no datetime-local type; render as text and keep the HTML type via attr. */
+        if (\in_array($type, ['image', 'month', 'week', 'datetime-local'], true)) {
+            return FormType\TextType::class;
+        }
+
         $typeClass = 'Symfony\\Component\\Form\\Extension\\Core\\Type\\' . \ucfirst($type) . 'Type';
 
         if (!\class_exists($typeClass)) {
@@ -277,6 +393,14 @@ class ContentFormFactory
                 'formmethod' => !empty($fieldValue) && ($options['attr']['formmethod'] = $fieldValue),
                 'formnovalidate' => $fieldValue && ($options['attr']['formnovalidate'] = 'formnovalidate'),
                 'formtarget' => !empty($fieldValue) && ($options['attr']['formtarget'] = $fieldValue),
+                'accesskey' => !empty($fieldValue) && ($options['attr']['accesskey'] = $fieldValue),
+                'autocapitalize' => !empty($fieldValue) && ($options['attr']['autocapitalize'] = $fieldValue),
+                'contenteditable' => !empty($fieldValue) && ($options['attr']['contenteditable'] = $fieldValue),
+                'spellcheck' => !empty($fieldValue) && ($options['attr']['spellcheck'] = $fieldValue),
+                'alt' => !empty($fieldValue) && ($options['attr']['alt'] = $fieldValue),
+                'src' => !empty($fieldValue) && ($options['attr']['src'] = $fieldValue),
+                'height' => !empty($fieldValue) && ($options['attr']['height'] = $fieldValue),
+                'width' => !empty($fieldValue) && ($options['attr']['width'] = $fieldValue),
                 /** Generic aria_* → aria-* (strip aria_ prefix, replace _ with -) */
                 default => !empty($fieldValue) && \str_starts_with($key, 'aria_')
                     ? ($options['attr']['aria-' . \str_replace('_', '-', \substr($key, 5))] = $fieldValue)
@@ -329,13 +453,32 @@ class ContentFormFactory
         return $options;
     }
 
-    /** @return array<string, string> */
+    /**
+     * @return array{0: array<string, mixed>, 1: array<string, array<string, mixed>>, 2: list<string>}
+     *         [choices, choice_attr keyed by value, selected values]
+     */
     private function buildChoicesFromChildren(Location $selectLocation): array
     {
         $choices = [];
+        $choiceAttr = [];
+        $selected = [];
 
         foreach ($this->getSortedChildLocations($selectLocation) as $childLocation) {
             $childContent = $childLocation->getContent();
+            if ($this->isOptgroupContent($childContent)) {
+                [$groupChoices, $groupAttr, $groupSelected] = $this->buildChoicesFromChildren($childLocation);
+                if ($groupChoices !== []) {
+                    $groupLabel = \trim((string) ($childContent->getFieldValue('label')?->__toString()
+                        ?? $childContent->getFieldValue('name')?->__toString()
+                        ?? $childContent->contentInfo->name));
+                    $choices[$groupLabel !== '' ? $groupLabel : 'group_' . $childContent->id] = $groupChoices;
+                    $choiceAttr = \array_merge($choiceAttr, $groupAttr);
+                    $selected = [...$selected, ...$groupSelected];
+                }
+
+                continue;
+            }
+
             if (!$this->isOptionContent($childContent)) {
                 continue;
             }
@@ -349,9 +492,32 @@ class ContentFormFactory
             $value = $value !== '' ? $value : (string) $childContent->id;
 
             $choices[$label] = $value;
+
+            if ($this->getOptionBool($childContent, 'disabled')) {
+                $choiceAttr[$value] = ['disabled' => true];
+            }
+
+            if ($this->getOptionBool($childContent, 'selected')) {
+                $selected[] = $value;
+            }
         }
 
-        return $choices;
+        return [$choices, $choiceAttr, $selected];
+    }
+
+    /** Read a boolean field value from an option/optgroup content item. */
+    private function getOptionBool(Content $content, string $key): bool
+    {
+        $value = $content->getFieldValue($key);
+        if ($value === null) {
+            return false;
+        }
+
+        if (isset($value->bool)) {
+            return (bool) $value->bool;
+        }
+
+        return \filter_var((string) $value, \FILTER_VALIDATE_BOOLEAN);
     }
 
     /** @return list<Location> */
@@ -394,7 +560,12 @@ class ContentFormFactory
 
     private function isOptionContent(Content $content): bool
     {
-        return ($content->contentType->identifier ?? null) === 'option';
+        return \in_array($content->contentType->identifier ?? null, ['form_builder_option', 'option'], true);
+    }
+
+    private function isOptgroupContent(Content $content): bool
+    {
+        return \in_array($content->contentType->identifier ?? null, ['form_builder_optgroup', 'optgroup'], true);
     }
 
     private function loadContentType(int $contentTypeId): ContentType
