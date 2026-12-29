@@ -76,6 +76,13 @@
         meter: ['id', 'class', 'style', 'hidden'],
     };
 
+    // Explicit main-column order for types where the section order alone
+    // does not match the desired flow (e.g. input: type right after
+    // Internal Name, placeholder right after Label).
+    var MAIN_ORDER = {
+        input: ['name', 'type', 'label', 'placeholder', 'helper_text', 'order', 'hide_label', 'label_wrap', 'label_after', 'value', 'pattern', 'required', 'disabled', 'readonly', 'checked', 'multiple', 'autocomplete', 'autocorrect', 'maxlength', 'minlength', 'size', 'min', 'max', 'step', 'constraints'],
+    };
+
     function classify(type, field) {
         if (IDENTITY.indexOf(field) !== -1) return 'identity';
         if (PRESENTATION.indexOf(field) !== -1) return 'presentation';
@@ -288,12 +295,24 @@
         wrapper.className = 'fb-editor-layout';
         var main = document.createElement('div'); main.className = 'fb-editor-main';
         var sidebar = document.createElement('div'); sidebar.className = 'fb-editor-sidebar';
+        // Main column: all main sections together, sorted by MAIN_ORDER
+        // when defined (so type/placeholder can interleave with Identity).
+        var mainRows = [];
+        SECTIONS.forEach(function (section) {
+            if (section.main) mainRows = mainRows.concat(bySection[section.id] || []);
+        });
+        if (MAIN_ORDER[type]) {
+            mainRows.sort(function (a, b) {
+                var ia = MAIN_ORDER[type].indexOf(fieldFromRow(a));
+                var ib = MAIN_ORDER[type].indexOf(fieldFromRow(b));
+                return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+            });
+        }
+        mainRows.forEach(function (r) { main.appendChild(r); });
         SECTIONS.forEach(function (section) {
             var sectionRows = bySection[section.id] || [];
-            if (!sectionRows.length) return;
-            if (section.main) {
-                sectionRows.forEach(function (r) { main.appendChild(r); });
-            } else {
+            if (!sectionRows.length || section.main) return;
+            {
                 var details = document.createElement('details');
                 details.className = 'fb-editor-section';
                 details.dataset.fbSection = section.id;
