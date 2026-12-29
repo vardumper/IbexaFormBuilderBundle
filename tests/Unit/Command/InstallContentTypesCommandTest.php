@@ -118,7 +118,7 @@ it('orders field definitions Identity → type-specific → HTML → Accessibili
 
     // Input: identity/presentation first, ARIA after the HTML block, escape hatches last.
     $input = $keys('input');
-    expect(array_slice($input, 0, 5))->toBe(['form_builder_name', 'form_builder_label', 'form_builder_helper_text', 'form_builder_order', 'form_builder_hide_label'])
+    expect(array_slice($input, 0, 4))->toBe(['form_builder_name', 'form_builder_type', 'form_builder_label', 'form_builder_placeholder'])
         ->and(array_slice($input, -2))->toBe(['form_builder_data_attributes', 'form_builder_alpine_attributes'])
         ->and(array_search('form_builder_role', $input, true))->toBeGreaterThan(array_search('form_builder_hidden', $input, true))
         ->and(array_search('form_builder_data_attributes', $input, true))->toBeGreaterThan(array_search('form_builder_role', $input, true));

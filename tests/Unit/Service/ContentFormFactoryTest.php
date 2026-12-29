@@ -431,3 +431,74 @@ it('only emits roles from the per-type allowlist', function (): void {
         ->and($method->invoke(makeContentFormFactory(), 'form_builder_datalist', 'group'))->toBeFalse()
         ->and($method->invoke(makeContentFormFactory(), 'form_builder_form', 'search'))->toBeTrue();
 });
+
+it('buildChoicesFromChildren propagates optgroup disabled and option ARIA attributes', function (): void {
+    $groupedOption = makeTestContent(
+        makeTestContentType('form_builder_option', []),
+        new ContentInfo(['id' => 301, 'contentTypeId' => 301]),
+        [],
+        [
+            'label' => new TextLineValue('Grouped'),
+            'value' => new TextLineValue('grouped'),
+            'selected' => new CheckboxValue(true),
+            'aria_live' => new TextLineValue('polite'),
+            'aria_selected' => new TextLineValue('true'),
+        ],
+    );
+    $group = makeTestContent(
+        makeTestContentType('form_builder_optgroup', []),
+        new ContentInfo(['id' => 300, 'contentTypeId' => 300]),
+        [],
+        [
+            'label' => new TextLineValue('Group A'),
+            'disabled' => new CheckboxValue(true),
+        ],
+    );
+    $plainOption = makeTestContent(
+        makeTestContentType('form_builder_option', []),
+        new ContentInfo(['id' => 302, 'contentTypeId' => 302]),
+        [],
+        [
+            'label' => new TextLineValue('Plain'),
+            'value' => new TextLineValue('plain'),
+            'hidden' => new CheckboxValue(true),
+            'aria_hidden' => new TextLineValue('true'),
+            'aria_posinset' => new TextLineValue('2'),
+        ],
+    );
+
+    $locationService = testMock(LocationService::class);
+    $locationService->method('loadLocationChildren')->willReturnCallback(
+        static function (Location $parent) use ($group, $groupedOption, $plainOption): LocationList {
+            return $parent->getContent()->id === 300
+                ? new LocationList(['locations' => [makeTestLocation($groupedOption)]])
+                : new LocationList(['locations' => [makeTestLocation($group), makeTestLocation($plainOption)]]);
+        },
+    );
+
+    $factory = new ContentFormFactory(
+        testMock(ContentService::class),
+        $locationService,
+        testMock(ContentTypeService::class),
+        testMock(FormFactoryInterface::class),
+        testMock(TagAwareCacheInterface::class),
+        new ConstraintResolver(),
+    );
+
+    $select = makeTestContent(
+        makeTestContentType('form_builder_select', []),
+        new ContentInfo(['id' => 299, 'contentTypeId' => 299]),
+        [],
+        [],
+    );
+
+    $method = new ReflectionMethod($factory, 'buildChoicesFromChildren');
+    [$choices, $choiceAttr, $selected] = $method->invoke($factory, makeTestLocation($select));
+
+    expect($choices)->toBe(['Group A' => ['Grouped' => 'grouped'], 'Plain' => 'plain'])
+        ->and($selected)->toBe(['grouped'])
+        // Disabled optgroup disables all its options; aria_selected suppressed by native selected.
+        ->and($choiceAttr['grouped'])->toBe(['aria-live' => 'polite', 'disabled' => true])
+        // aria_hidden suppressed by native hidden; aria_posinset kept.
+        ->and($choiceAttr['plain'])->toBe(['aria-posinset' => '2']);
+});

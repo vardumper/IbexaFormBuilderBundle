@@ -40,7 +40,7 @@
         form: ['method', 'submission_action', 'notification_email', 'notification_email_cc', 'notification_email_bcc', 'email_subject'],
         input: ['type', 'value', 'placeholder', 'pattern', 'required', 'disabled', 'readonly', 'checked', 'multiple', 'autocomplete', 'autocorrect', 'maxlength', 'minlength', 'size', 'min', 'max', 'step'],
         textarea: ['placeholder', 'autocomplete', 'required', 'disabled', 'readonly', 'rows', 'cols'],
-        select: ['autocomplete', 'disabled', 'multiple', 'required', 'size'],
+        select: ['autocomplete', 'disabled', 'multiple', 'required', 'size', 'expanded'],
         option: ['disabled', 'selected'],
         optgroup: ['disabled'],
         fieldset: ['disabled'],

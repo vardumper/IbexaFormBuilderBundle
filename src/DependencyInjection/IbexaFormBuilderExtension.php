@@ -93,6 +93,19 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
                 $formsLocationId,
             );
         }
+
+        // Keep the content structure rooted at the Forms container when
+        // browsing inside it: without this, opening a form switches the
+        // structure view to that form's subtree and the Forms folder
+        // disappears until the Forms menu item is clicked again.
+        $rootIdsParameter = 'ibexa.site_access.config.admin_group.content_tree_module.contextual_tree_root_location_ids';
+        $rootIds = $container->hasParameter($rootIdsParameter)
+            ? (array) $container->getParameter($rootIdsParameter)
+            : [];
+        if (!\in_array($formsLocationId, $rootIds, true)) {
+            $rootIds[] = $formsLocationId;
+            $container->setParameter($rootIdsParameter, $rootIds);
+        }
     }
 
     public function prepend(ContainerBuilder $container): void

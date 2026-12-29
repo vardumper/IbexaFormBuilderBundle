@@ -504,6 +504,13 @@ class ContentFormFactory
                         ?? $childContent->contentInfo->name));
                     $choices[$groupLabel !== '' ? $groupLabel : 'group_' . $childContent->id] = $groupChoices;
                     $choiceAttr = \array_merge($choiceAttr, $groupAttr);
+                    if ($this->getOptionBool($childContent, 'disabled')) {
+                        // ChoiceGroupView has no attr channel, so a disabled
+                        // optgroup is rendered by disabling all its options.
+                        foreach ($this->flattenChoiceValues($groupChoices) as $groupValue) {
+                            $choiceAttr[$groupValue]['disabled'] = true;
+                        }
+                    }
                     $selected = [...$selected, ...$groupSelected];
                 }
 
@@ -524,8 +531,25 @@ class ContentFormFactory
 
             $choices[$label] = $value;
 
+            $attrs = [];
             if ($this->getOptionBool($childContent, 'disabled')) {
-                $choiceAttr[$value] = ['disabled' => true];
+                $attrs['disabled'] = true;
+            }
+            // Option ARIA attributes via choice_attr (plan §5 suppression:
+            // aria-selected/aria-hidden are dropped when the native
+            // selected/hidden state is set).
+            foreach (['aria_controls', 'aria_describedby', 'aria_labelledby', 'aria_busy', 'aria_hidden', 'aria_selected', 'aria_posinset', 'aria_setsize', 'aria_level', 'aria_details', 'aria_keyshortcuts', 'aria_roledescription', 'aria_live', 'aria_relevant', 'aria_atomic'] as $ariaKey) {
+                if (($ariaKey === 'aria_selected' && $this->getOptionBool($childContent, 'selected'))
+                    || ($ariaKey === 'aria_hidden' && $this->getOptionBool($childContent, 'hidden'))) {
+                    continue;
+                }
+                $ariaValue = $childContent->getFieldValue($ariaKey);
+                if ($ariaValue !== null && \trim((string) $ariaValue) !== '') {
+                    $attrs['aria-' . \str_replace('_', '-', \substr($ariaKey, 5))] = (string) $ariaValue;
+                }
+            }
+            if ($attrs !== []) {
+                $choiceAttr[$value] = $attrs;
             }
 
             if ($this->getOptionBool($childContent, 'selected')) {
@@ -534,6 +558,21 @@ class ContentFormFactory
         }
 
         return [$choices, $choiceAttr, $selected];
+    }
+
+    /** @return list<string> Leaf values of a (possibly nested) choices array. */
+    private function flattenChoiceValues(array $choices): array
+    {
+        $values = [];
+        foreach ($choices as $choice) {
+            if (\is_array($choice)) {
+                $values = [...$values, ...$this->flattenChoiceValues($choice)];
+            } else {
+                $values[] = (string) $choice;
+            }
+        }
+
+        return $values;
     }
 
     /** Read a boolean field value from an option/optgroup content item. */

@@ -1491,6 +1491,12 @@ final class InstallContentTypesCommand extends Command
                         'description' => 'Number of visible rows in the select list (size attribute).',
                         'searchable' => false,
                     ],
+                    'form_builder_expanded' => [
+                        'type' => 'ibexa_boolean',
+                        'label' => 'Expanded',
+                        'description' => 'When enabled, renders the options as a list of checkboxes (multiple) or radio buttons (single) instead of a dropdown.',
+                        'searchable' => false,
+                    ],
                     'form_builder_constraints' => [
                         'type' => 'ibexa_string',
                         'label' => 'Validation Constraints (JSON)',
