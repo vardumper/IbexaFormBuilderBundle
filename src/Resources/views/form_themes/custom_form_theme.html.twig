@@ -81,7 +81,15 @@ You can override individual blocks for specific field types:
             <option value="">{{ placeholder }}</option>
         {% endif %}
         {% for choice in choices %}
-            <option value="{{ choice.value }}" {% if choice.value == value or (value is iterable and choice.value in value) %}selected="selected"{% endif %}>{{ choice.label }}</option>
+            {% if choice is iterable %}
+                <optgroup label="{{ choice.label }}">
+                    {% for subChoice in choice %}
+                        <option value="{{ subChoice.value }}"{% if subChoice.attr %}{% for attrName, attrValue in subChoice.attr %} {{ attrName }}="{{ attrValue }}"{% endfor %}{% endif %} {% if subChoice.value == value or (value is iterable and subChoice.value in value) %}selected="selected"{% endif %}>{{ subChoice.label }}</option>
+                    {% endfor %}
+                </optgroup>
+            {% else %}
+                <option value="{{ choice.value }}"{% if choice.attr %}{% for attrName, attrValue in choice.attr %} {{ attrName }}="{{ attrValue }}"{% endfor %}{% endif %} {% if choice.value == value or (value is iterable and choice.value in value) %}selected="selected"{% endif %}>{{ choice.label }}</option>
+            {% endif %}
         {% endfor %}
     </select>
 {% endblock %}

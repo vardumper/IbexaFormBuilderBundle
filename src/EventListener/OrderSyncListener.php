@@ -14,12 +14,18 @@ final class OrderSyncListener implements EventSubscriberInterface
 {
     private const ORDER_FIELD = 'form_builder_order';
 
+    /** Every field type that carries a form_builder_order field. */
     private const SUPPORTED_CONTENT_TYPES = [
-        'form_builder_choice',
+        'form_builder_button',
+        'form_builder_datalist',
         'form_builder_fieldset',
         'form_builder_horizontal_group',
         'form_builder_input',
+        'form_builder_meter',
         'form_builder_option',
+        'form_builder_optgroup',
+        'form_builder_output',
+        'form_builder_progress',
         'form_builder_select',
         'form_builder_textarea',
     ];
