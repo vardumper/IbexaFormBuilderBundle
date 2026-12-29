@@ -253,6 +253,11 @@
         }).filter(Boolean);
         var type = detectType(fieldNames);
         if (!type) return;
+        // Capture the anchor before moving rows into the wrapper below:
+        // afterwards `rows[0]` is inside `wrapper`, and inserting the
+        // wrapper into its own descendant throws HierarchyRequestError.
+        var anchorParent = rows[0].parentNode;
+        var anchorNext = rows[0].nextSibling;
         var bySection = {};
         rows.forEach(function (row) {
             var f = fieldFromName((row.querySelector('input, select, textarea') || {}).name);
@@ -284,11 +289,6 @@
                 sidebar.appendChild(details);
             }
         });
-        // Capture the anchor before moving rows into the wrapper:
-        // afterwards `first` is inside `wrapper`, and inserting the
-        // wrapper into its own descendant throws HierarchyRequestError.
-        var anchorParent = rows[0].parentNode;
-        var anchorNext = rows[0].nextSibling;
         wrapper.appendChild(main); wrapper.appendChild(sidebar);
         anchorParent.insertBefore(wrapper, anchorNext);
         rows.forEach(function (row) {
