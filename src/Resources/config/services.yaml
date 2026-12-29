@@ -4,11 +4,11 @@ services:
         autoconfigure: true
 
     vardumper\IbexaFormBuilderBundle\:
-        resource: '../src/'
+        resource: '../../'
         exclude:
-            - '../src/DependencyInjection/'
-            - '../src/Entity/'
-            - '../src/IbexaFormBuilderBundle.php'
+            - '../../DependencyInjection/'
+            - '../../Entity/'
+            - '../../IbexaFormBuilderBundle.php'
 
     # fragment.handler is registered under LazyLoadingFragmentHandler (a FragmentHandler
     # subclass), so the parent type is not autowirable — reference it explicitly.

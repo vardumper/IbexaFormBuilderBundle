@@ -1,4 +1,6 @@
 /.history
-/vendorcghooks.lock
-/vendor
-/coverage-report
+/vendor/
+/tests/examples/
+/coverage-report/
+cghooks.lock
+/.dsh

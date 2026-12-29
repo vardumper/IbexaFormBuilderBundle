@@ -59,6 +59,7 @@ function sqliteEm(): Doctrine\ORM\EntityManagerInterface
         sys_get_temp_dir() . '/doctrine_proxies_form_builder',
     );
     $config->setNamingStrategy(new Doctrine\ORM\Mapping\UnderscoreNamingStrategy());
+    $config->enableNativeLazyObjects(true); /** Symfony 8 removed LazyGhost; ORM 3 needs native lazy objects. */
 
     $connection = Doctrine\DBAL\DriverManager::getConnection([
         'driver' => 'pdo_sqlite',
