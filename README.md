@@ -44,6 +44,7 @@ Standalone Ibexa DXP bundle for rendering frontend-facing forms managed as Ibexa
 * Console commands to install required content types
 * Symfony Flex recipe for zero-configuration installation
 * Can now be installed alongside Ibexa's own Form Builder (in Enterprise versions)
+* Adds a "Forms" item to the Admin UI main menu on installations without Ibexa's own Form Builder
 
 ## Installation
 
@@ -88,6 +89,25 @@ bin/console doctrine:migrations:migrate
 
 ```bash
 bin/console ibexa:form-builder:install-content-types
+```
+
+### 4. Create the Forms container (only without Ibexa's own Form Builder)
+
+On installations without Ibexa's own Form Builder bundle, this bundle adds a
+"Forms" item to the Admin UI main menu. It links to a "Forms" container in
+the content tree, which you create once:
+
+```bash
+bin/console vardumper:form-builder:create-forms-container
+```
+
+The menu item only appears once the container exists. If the created
+location ID differs from the default (55), point the bundle config at it:
+
+```yaml
+# config/packages/vardumper_ibexa_form_builder.yaml
+vardumper_ibexa_form_builder:
+    forms_location_id: 54
 ```
 
 ---
@@ -160,6 +180,7 @@ bin/console ibexa:form-builder:install-content-types
 # config/packages/ibexa_form_builder.yaml
 ibexa_form_builder:
     from_email: 'no-reply@example.com'   # sender address for notification emails
+    forms_location_id: 55                # location ID of the "Forms" container (only used without Ibexa's own Form Builder)
 ```
 
 ## Console Commands
@@ -168,6 +189,7 @@ ibexa_form_builder:
 |---|---|
 | `ibexa:form-builder:install-content-types` | Creates or updates the content types required by the bundle (`form`, `input`, `textarea`, `select`, `option`, `fieldset`, `horizontal_group`, `button`, `choice`) |
 | `ibexa:form-builder:sync-order` | Retroactively syncs the `form_builder_order` field value → location priority so the admin sub-item list reflects the intended field order |
+| `vardumper:form-builder:create-forms-container` | Creates a "Forms" container under the content tree root (only needed without Ibexa's own Form Builder, for the main-menu "Forms" item) |
 
 ## Rendering a Form
 
