@@ -310,12 +310,15 @@
         form.addEventListener('change', function () { applyConditionalsAndSuppression(rows, type); });
     }
     function init() {
-        var lastRowCount = -1;
+        var lastSignature = '';
         var timer = null;
         var regroup = function () {
-            var rows = document.querySelectorAll('.ibexa-field-edit.ibexa-form-field');
-            if (rows.length === lastRowCount) return;
-            lastRowCount = rows.length;
+            // Rows and their inputs hydrate at different times (matrix
+            // widgets render inputs late), so key on both counts.
+            var signature = document.querySelectorAll('.ibexa-field-edit.ibexa-form-field').length + ':'
+                + document.querySelectorAll('.ibexa-field-edit input, .ibexa-field-edit select, .ibexa-field-edit textarea').length;
+            if (signature === lastSignature) return;
+            lastSignature = signature;
             document.querySelectorAll('form').forEach(function (form) {
                 if (form.querySelector('[name*="[form_builder_"]')) groupRows(form);
             });
