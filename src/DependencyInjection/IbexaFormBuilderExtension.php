@@ -32,20 +32,24 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
         // overwrite these with its (uninstalled) /bundles/ibexaformbuilder/
         // icon paths. This bundle is registered after the core one, so
         // setting the parameters here wins.
+        // All icons live in icons-sprite.svg as <symbol> definitions:
+        // the Admin UI renders thumbnails via <use>, and symbols scale
+        // to and center in the 20px viewport, unlike standalone SVG
+        // documents (their width="1em" anchors them top-left, smaller).
         foreach ([
-            'form' => 'form.svg',
-            'input' => 'form-input.svg',
-            'textarea' => 'textbox.svg',
-            'select' => 'icons-sprite.svg#select',
-            'option' => 'icons-sprite.svg#option',
-            'optgroup' => 'group.svg',
-            'fieldset' => 'folder.svg',
-            'horizontal_group' => 'icons-sprite.svg#horizontal-group',
-            'button' => 'enter.svg',
-            'datalist' => 'text-input.svg',
-            'output' => 'paragraph.svg',
-            'progress' => 'paragraph-alt.svg',
-            'meter' => 'text.svg',
+            'form' => 'form',
+            'input' => 'input',
+            'textarea' => 'textarea',
+            'select' => 'select',
+            'option' => 'option',
+            'optgroup' => 'optgroup',
+            'fieldset' => 'fieldset',
+            'horizontal_group' => 'horizontal-group',
+            'button' => 'button',
+            'datalist' => 'datalist',
+            'output' => 'output',
+            'progress' => 'progress',
+            'meter' => 'meter',
         ] as $shortIdentifier => $icon) {
             // Both scopes: the Admin UI resolves content_type thumbnails
             // for the admin_group siteaccess, which the core bundle's
@@ -54,7 +58,7 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
             foreach (['default', 'admin_group'] as $scope) {
                 $container->setParameter(
                     'ibexa.site_access.config.' . $scope . '.content_type.form_builder_' . $shortIdentifier,
-                    ['thumbnail' => '/bundles/vardumperibexaformbuilder/icons/' . $icon],
+                    ['thumbnail' => '/bundles/vardumperibexaformbuilder/icons/icons-sprite.svg#' . $icon],
                 );
             }
         }
