@@ -5,6 +5,8 @@
   <a href="https://ibexa.co" target="_blank">
     <img src="https://vardumper.github.io/extended-htmldocument/logo-ibexa.svg" style="display:inline-block; vertical-align:top; height:85px; width:auto; max-width:300px;" alt="Ibexa Logo" />
   </a>
+  <!-- Form icon: Flaticon https://www.flaticon.com/free-icon/form_8898688 -->
+  <img src="src/Resources/badges/form.png" style="display:inline-block; vertical-align:top; margin-left:12px; height:85px; width:auto; max-width:220px;" alt="Form Icon" />
 </p>
 <h1 align="center">IbexaFormBuilderBundle</h1>
 
