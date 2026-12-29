@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:f39b1318-abca-4de7-97fb-d760a1789e4a",
+  "serialNumber": "urn:uuid:41671924-f17e-4cac-8428-906cc4d375bd",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-29T14:38:25+00:00",
+    "timestamp": "2026-12-29T15:04:19+00:00",
     "tools": {
       "components": [
         {
@@ -20,7 +20,7 @@
       ]
     },
     "component": {
-      "bom-ref": "a5ca9a06-4177-40a5-97c3-7da0a8ba88ea",
+      "bom-ref": "58233796-cd00-450d-aa2c-8fe37b2adfd8",
       "type": "application",
       "name": ".",
       "properties": [
@@ -33,7 +33,7 @@
   },
   "components": [
     {
-      "bom-ref": "bebd0357-b768-4fd9-b2e6-cf8c9b0a4b67",
+      "bom-ref": "a6730ab6-e0d0-409b-928c-4e433295c70d",
       "type": "application",
       "name": "composer.lock",
       "properties": [
@@ -5114,13 +5114,13 @@
   ],
   "dependencies": [
     {
-      "ref": "a5ca9a06-4177-40a5-97c3-7da0a8ba88ea",
+      "ref": "58233796-cd00-450d-aa2c-8fe37b2adfd8",
       "dependsOn": [
-        "bebd0357-b768-4fd9-b2e6-cf8c9b0a4b67"
+        "a6730ab6-e0d0-409b-928c-4e433295c70d"
       ]
     },
     {
-      "ref": "bebd0357-b768-4fd9-b2e6-cf8c9b0a4b67",
+      "ref": "a6730ab6-e0d0-409b-928c-4e433295c70d",
       "dependsOn": [
         "pkg:composer/doctrine/doctrine-bundle@2.19.4",
         "pkg:composer/doctrine/orm@2.20.14",
