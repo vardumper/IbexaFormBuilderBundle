@@ -52,8 +52,8 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
             'meter' => 'lightswitch.png',
         ] as $shortIdentifier => $icon) {
             $container->setParameter(
-                'ibexa.site_access.config.default.content_type.form_builder_' . $shortIdentifier . '.thumbnail',
-                '/bundles/vardumperibexaformbuilder/icons/' . $icon,
+                'ibexa.site_access.config.default.content_type.form_builder_' . $shortIdentifier,
+                ['thumbnail' => '/bundles/vardumperibexaformbuilder/icons/' . $icon],
             );
         }
 
