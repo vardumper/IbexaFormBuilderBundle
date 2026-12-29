@@ -302,6 +302,39 @@ class ContentFormFactory
         return $typeClass;
     }
 
+    private function isTruthyFieldValue(mixed $value): bool
+    {
+        return $value === true || $value === 1 || $value === '1' || $value === 'true' || $value === 'on';
+    }
+
+    /**
+     * Per-type role allowlist (plan §5.1). Native elements already carry
+     * implicit roles; an explicit role is only emitted when it changes
+     * semantics or serves a custom rendering.
+     *
+     * @var array<string, list<string>>
+     */
+    private const ROLE_ALLOWLIST = [
+        'form_builder_form' => ['form', 'search'],
+        'form_builder_input' => ['combobox', 'switch', 'textbox', 'slider', 'spinbutton'],
+        'form_builder_textarea' => ['textbox'],
+        'form_builder_select' => ['combobox', 'listbox'],
+        'form_builder_option' => ['option'],
+        'form_builder_optgroup' => ['group'],
+        'form_builder_fieldset' => ['group'],
+        'form_builder_horizontal_group' => ['group'],
+        'form_builder_button' => ['button', 'link'],
+        'form_builder_datalist' => [],
+        'form_builder_output' => ['status', 'alert'],
+        'form_builder_progress' => ['progressbar'],
+        'form_builder_meter' => ['meter'],
+    ];
+
+    private function isAllowedRole(string $contentTypeIdentifier, string $role): bool
+    {
+        return \in_array($role, self::ROLE_ALLOWLIST[$contentTypeIdentifier] ?? [], true);
+    }
+
     /** @return array<string, mixed> */
     private function buildFieldOptions(Content $content, string $typeClass): array
     {
@@ -317,6 +350,20 @@ class ContentFormFactory
         }
 
         $hideLabel = $fieldValues['hide_label'] ?? $fieldValues['form_builder_hide_label'] ?? false;
+
+        /** Native HTML attributes whose aria_* twins are suppressed (plan §5): native wins, never auto-sync. */
+        $suppressedAria = [];
+        foreach (['hidden' => 'aria_hidden', 'disabled' => 'aria_disabled', 'readonly' => 'aria_readonly', 'required' => 'aria_required', 'checked' => 'aria_checked', 'selected' => 'aria_selected'] as $native => $aria) {
+            if ($this->isTruthyFieldValue($fieldValues[$native] ?? $fieldValues['form_builder_' . $native] ?? null)) {
+                $suppressedAria[] = $aria;
+            }
+        }
+        /** A rendered <label> makes aria-labelledby/aria-label redundant (plan §5). */
+        $hasVisibleLabel = !empty($fieldValues['label'] ?? $fieldValues['form_builder_label'] ?? null) && !$hideLabel;
+        if ($hasVisibleLabel) {
+            $suppressedAria[] = 'aria_labelledby';
+            $suppressedAria[] = 'aria_label';
+        }
 
         if (($content->contentType->identifier ?? null) === 'form_builder_horizontal_group') {
             $options['attr']['data-type'] = 'horizontal_group';
@@ -346,7 +393,8 @@ class ContentFormFactory
                 'checked' => $fieldValue && ($options['attr']['checked'] = 'checked'),
                 'expanded' => $typeClass === FormType\ChoiceType::class && ($options['expanded'] = (bool) $fieldValue),
                 'multiple' => $typeClass === FormType\ChoiceType::class && ($options['multiple'] = (bool) $fieldValue),
-                'role' => !empty($fieldValue) && ($options['attr']['role'] = $fieldValue),
+                'role' => !empty($fieldValue) && $this->isAllowedRole($content->getContentType()->getIdentifier(), (string) $fieldValue)
+                    && ($options['attr']['role'] = $fieldValue),
                 'autocomplete' => !empty($fieldValue) && ($options['attr']['autocomplete'] = $fieldValue),
                 'autocorrect' => !empty($fieldValue) && ($options['attr']['autocorrect'] = $fieldValue),
                 'autofocus' => $fieldValue && ($options['attr']['autofocus'] = 'autofocus'),
@@ -398,8 +446,8 @@ class ContentFormFactory
                 'src' => !empty($fieldValue) && ($options['attr']['src'] = $fieldValue),
                 'height' => !empty($fieldValue) && ($options['attr']['height'] = $fieldValue),
                 'width' => !empty($fieldValue) && ($options['attr']['width'] = $fieldValue),
-                /** Generic aria_* → aria-* (strip aria_ prefix, replace _ with -) */
-                default => !empty($fieldValue) && \str_starts_with($key, 'aria_')
+                /** Generic aria_* → aria-* (strip aria_ prefix, replace _ with -), unless suppressed by a native attribute */
+                default => !empty($fieldValue) && \str_starts_with($key, 'aria_') && !\in_array($key, $suppressedAria, true)
                     ? ($options['attr']['aria-' . \str_replace('_', '-', \substr($key, 5))] = $fieldValue)
                     : null,
             };

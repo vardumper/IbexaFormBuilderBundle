@@ -62,6 +62,14 @@ test('localStorage persistence round-trips per type and section', () => {
     assert.strictEqual(api.loadOpenState(storage, 'textarea', 'accessibility'), null);
 });
 
+test('role allowlists are per type and match the server-side list', () => {
+    assert.deepStrictEqual(api.ROLE_ALLOWLIST.form_builder_fieldset, ['group']);
+    assert.deepStrictEqual(api.ROLE_ALLOWLIST.form_builder_datalist, []);
+    assert.ok(api.ROLE_ALLOWLIST.form_builder_input.includes('combobox'));
+    assert.ok(!api.ROLE_ALLOWLIST.form_builder_input.includes('banner'));
+    assert.ok(!api.ROLE_ALLOWLIST.form_builder_input.includes('main'));
+});
+
 test('parses type and field from Ibexa input names', () => {
     const name = 'content_edit[fields][form_builder_input][form_builder_type][first]';
     assert.strictEqual(api.typeFromName(name), 'input');

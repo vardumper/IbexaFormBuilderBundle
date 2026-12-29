@@ -52,6 +52,7 @@ function makeFormBuilderMock(): FormBuilderInterface
 function makeRealContent(array $fields, string $contentTypeIdentifier): Content
 {
     $contentType = testMock(ContentType::class);
+    $contentType->method('getIdentifier')->willReturn($contentTypeIdentifier);
     (new ReflectionProperty(ContentType::class, 'identifier'))->setValue($contentType, $contentTypeIdentifier);
 
     $contentInfo = new ContentInfo([
@@ -372,4 +373,61 @@ it('buildFieldOptions passes through previously dropped attributes', function ()
         ->and($options['attr']['src'])->toBe('https://example.test/p.png')
         ->and($options['attr']['height'])->toBe('40')
         ->and($options['attr']['width'])->toBe('60');
+});
+
+function makeBuildFieldOptionsFactory(ContentTypeService $contentTypeService): ContentFormFactory
+{
+    return new ContentFormFactory(
+        testMock(ContentService::class),
+        testMock(LocationService::class),
+        $contentTypeService,
+        testMock(FormFactoryInterface::class),
+        testMock(TagAwareCacheInterface::class),
+        new ConstraintResolver(),
+    );
+}
+
+function makeStringFieldDefinition(): FieldDefinition
+{
+    $definition = testMock(FieldDefinition::class);
+    $definition->method('getFieldSettings')->willReturn([]);
+    (new ReflectionProperty(FieldDefinition::class, 'fieldTypeIdentifier'))->setValue($definition, 'ibexa_string');
+
+    return $definition;
+}
+
+it('suppresses aria_* values duplicated by native attributes and visible labels', function (): void {
+    $contentTypeService = testMock(ContentTypeService::class);
+    $contentType = testMock(ContentType::class);
+    $contentType->method('getFieldDefinition')->willReturn(makeStringFieldDefinition());
+    $contentTypeService->method('loadContentType')->willReturn($contentType);
+
+    $content = makeRealContent([
+        new Field(['fieldDefIdentifier' => 'form_builder_label', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('Name')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_hidden', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('1')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_aria_hidden', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('true')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_aria_label', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('Name')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_aria_labelledby', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('other-id')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_disabled', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('1')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_aria_disabled', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('true')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_aria_live', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('polite')]),
+    ], 'form_builder_input');
+
+    $method = new ReflectionMethod(makeBuildFieldOptionsFactory($contentTypeService), 'buildFieldOptions');
+    $options = $method->invoke(makeBuildFieldOptionsFactory($contentTypeService), $content, \Symfony\Component\Form\Extension\Core\Type\TextType::class);
+
+    expect($options['attr'])->not->toHaveKeys(['aria-hidden', 'aria-label', 'aria-labelledby', 'aria-disabled'])
+        ->and($options['attr']['aria-live'])->toBe('polite')
+        ->and($options['attr']['hidden'])->toBe('hidden');
+});
+
+it('only emits roles from the per-type allowlist', function (): void {
+    $method = new ReflectionMethod(makeContentFormFactory(), 'isAllowedRole');
+
+    expect($method->invoke(makeContentFormFactory(), 'form_builder_fieldset', 'group'))->toBeTrue()
+        ->and($method->invoke(makeContentFormFactory(), 'form_builder_fieldset', 'banner'))->toBeFalse()
+        ->and($method->invoke(makeContentFormFactory(), 'form_builder_input', 'combobox'))->toBeTrue()
+        ->and($method->invoke(makeContentFormFactory(), 'form_builder_input', 'main'))->toBeFalse()
+        ->and($method->invoke(makeContentFormFactory(), 'form_builder_datalist', 'group'))->toBeFalse()
+        ->and($method->invoke(makeContentFormFactory(), 'form_builder_form', 'search'))->toBeTrue();
 });
