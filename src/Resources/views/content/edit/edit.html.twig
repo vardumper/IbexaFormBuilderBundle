@@ -1,0 +1,9 @@
+{# form_builder_* draft editing: stock edit template plus the
+   field-editor grouping script. See docs/form-field-grouping-plan.md. #}
+{% extends '@ibexadesign/content/edit/edit.html.twig' %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('bundles/vardumperibexaformbuilder/css/field-editor-grouping.css') }}">
+    <script src="{{ asset('bundles/vardumperibexaformbuilder/js/field-editor-grouping.js') }}" defer></script>
+{% endblock %}

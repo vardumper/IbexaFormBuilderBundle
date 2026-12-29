@@ -18,7 +18,8 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  */
 final class FormBuilderContentEditViewListener implements EventSubscriberInterface
 {
-    public const TEMPLATE = '@VardumperIbexaFormBuilderBundle/content_edit.html.twig';
+    public const EDIT_TEMPLATE = '@VardumperIbexaFormBuilderBundle/content/edit/edit.html.twig';
+    public const CREATE_TEMPLATE = '@VardumperIbexaFormBuilderBundle/content/create/create.html.twig';
 
     public static function getSubscribedEvents(): array
     {
@@ -35,16 +36,18 @@ final class FormBuilderContentEditViewListener implements EventSubscriberInterfa
     {
         $view = $event->getContentView();
 
-        $identifier = match (true) {
-            $view instanceof ContentEditView => $view->getContent()->getContentType()->getIdentifier(),
-            $view instanceof ContentCreateView => $view->getContentType()->getIdentifier(),
+        $template = match (true) {
+            $view instanceof ContentEditView => str_starts_with($view->getContent()->getContentType()->getIdentifier(), 'form_builder_')
+                ? self::EDIT_TEMPLATE
+                : null,
+            $view instanceof ContentCreateView => str_starts_with($view->getContentType()->getIdentifier(), 'form_builder_')
+                ? self::CREATE_TEMPLATE
+                : null,
             default => null,
         };
 
-        if ($identifier === null || !str_starts_with($identifier, 'form_builder_')) {
-            return;
+        if ($template !== null) {
+            $view->setTemplateIdentifier($template);
         }
-
-        $view->setTemplateIdentifier(self::TEMPLATE);
     }
 }
