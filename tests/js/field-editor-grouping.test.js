@@ -70,10 +70,23 @@ test('role allowlists are per type and match the server-side list', () => {
     assert.ok(!api.ROLE_ALLOWLIST.form_builder_input.includes('main'));
 });
 
-test('parses type and field from Ibexa input names', () => {
-    const name = 'content_edit[fields][form_builder_input][form_builder_type][first]';
-    assert.strictEqual(api.typeFromName(name), 'input');
+test('parses field from real Ibexa input names', () => {
+    const name = 'ezplatform_content_forms_content_edit[fieldsData][form_builder_type][value]';
     assert.strictEqual(api.fieldFromName(name), 'type');
+    assert.strictEqual(api.fieldFromName('ezplatform_content_forms_content_edit[fieldsData][form_builder_name][value]'), 'name');
+});
+
+test('detects the content type from the field set', () => {
+    assert.strictEqual(api.detectType(['name', 'method', 'submission_action', 'notification_email']), 'form');
+    assert.strictEqual(api.detectType(['name', 'label', 'type', 'value', 'accept', 'pattern']), 'input');
+    assert.strictEqual(api.detectType(['name', 'label', 'rows', 'cols']), 'textarea');
+    assert.strictEqual(api.detectType(['name', 'label', 'multiple', 'size']), 'select');
+    assert.strictEqual(api.detectType(['name', 'label', 'value', 'selected']), 'option');
+    assert.strictEqual(api.detectType(['name', 'label', 'value', 'max']), 'progress');
+    assert.strictEqual(api.detectType(['name', 'label', 'value', 'min', 'max', 'low', 'high', 'optimum']), 'meter');
+    assert.strictEqual(api.detectType(['name', 'label', 'default_value', 'for']), 'output');
+    assert.strictEqual(api.detectType(['name', 'label', 'helper_text', 'order']), 'horizontal_group');
+    assert.strictEqual(api.detectType(['name']), null);
 });
 
 let failed = 0;
