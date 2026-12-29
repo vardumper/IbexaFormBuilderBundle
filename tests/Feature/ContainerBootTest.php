@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Ibexa\AdminUi\Menu\MenuItemFactory;
+use Ibexa\Contracts\AdminUi\Menu\MenuItemFactoryInterface;
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
 use Ibexa\Contracts\Core\Repository\LocationService;
@@ -12,6 +13,7 @@ use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\SearchService;
 use Ibexa\Contracts\Core\Repository\UserService;
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\Repository\ContentService as ConcreteContentService;
 use Ibexa\Core\Repository\SiteAccessAware\SearchService as ConcreteSearchService;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
@@ -24,8 +26,8 @@ use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
 use Twig\Environment;
-use vardumper\IbexaFormBuilderBundle\VardumperIbexaFormBuilderBundle;
 use vardumper\IbexaFormBuilderBundle\Twig\FormExtension;
+use vardumper\IbexaFormBuilderBundle\VardumperIbexaFormBuilderBundle;
 
 /**
  * Boots a minimal Symfony kernel with the bundle and compiles the real container.
@@ -70,7 +72,7 @@ function bootFormBuilderKernel(): \Symfony\Component\DependencyInjection\Contain
                     'test' => true,
                 ]);
                 $container->loadFromExtension('twig', ['strict_variables' => true]);
-                $container->loadFromExtension('ibexa_form_builder', []);
+                $container->loadFromExtension('vardumper_ibexa_form_builder', []);
 
                 /**
                  * Stub the external services the bundle autowires, as provided by an Ibexa application:
@@ -80,6 +82,7 @@ function bootFormBuilderKernel(): \Symfony\Component\DependencyInjection\Contain
                 $container->setAlias(ContentService::class, ConcreteContentService::class);
                 $container->register(ConcreteSearchService::class, ConcreteSearchService::class)->setPublic(true);
                 $container->setAlias(SearchService::class, ConcreteSearchService::class);
+                $container->setAlias(MenuItemFactoryInterface::class, MenuItemFactory::class);
 
                 foreach ([
                     LocationService::class,
@@ -95,6 +98,7 @@ function bootFormBuilderKernel(): \Symfony\Component\DependencyInjection\Contain
                     Environment::class,
                     EntityManagerInterface::class,
                     ManagerRegistry::class,
+                    ConfigResolverInterface::class,
                 ] as $class) {
                     $container->register($class, $class)->setPublic(true);
                 }

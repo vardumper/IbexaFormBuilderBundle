@@ -37,3 +37,19 @@ Cherry-picked 2026-12-29. Commits:
 - Pest: 154 passed, 4 failed (identical pre-existing baseline), 1 skipped.
 - PHPStan: clean. ECS: clean on changed files.
 - Node: `tests/js/field-editor-grouping.test.js` — 7 passed.
+
+## CI fixes (2026-12-30)
+
+- **ibexa-5 only**: `tests/Unit/Service/ContentFormFactoryTest.php` called
+  `makeTestContent()` / `makeTestContentType()` / `makeTestLocation()`,
+  which only existed on ibexa-6. Ported the three helpers verbatim to
+  ibexa-5 (the `buildChoicesFromChildren` implementation is identical on
+  both trees); `makeRealContent()` now uses the `RealContent` alias there
+  too. No ibexa-6 change needed for this one.
+- **ibexa-6 only**: `tests/Feature/ContainerBootTest.php` loaded the
+  extension as `ibexa_form_builder`; the real alias is
+  `vardumper_ibexa_form_builder` (unchanged, user-visible config key).
+  Also stubbed the previously missing `ConfigResolverInterface` and
+  `MenuItemFactoryInterface` (aliased to `MenuItemFactory`).
+- **Both**: removed the unused `ContainerInterface` import from
+  `src/VardumperIbexaFormBuilderBundle.php` (ECS `NoUnusedImportsFixer`).

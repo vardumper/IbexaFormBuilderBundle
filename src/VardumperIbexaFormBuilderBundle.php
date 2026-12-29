@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace vardumper\IbexaFormBuilderBundle;
 
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 use vardumper\IbexaFormBuilderBundle\DependencyInjection\IbexaFormBuilderExtension;
