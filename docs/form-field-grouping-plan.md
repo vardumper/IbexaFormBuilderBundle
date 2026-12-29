@@ -399,6 +399,11 @@ Rendering as `<meter>` is an open item (§8).
 - **JS framework** — the bundle ships no JS. The custom editor's
   conditional-hide + `localStorage` persistence needs a decision (vanilla
   JS vs. the host app's framework). No framework is assumed here.
+- **Forms menu structure bug (unrelated, follow-up):** clicking the Forms
+  main-menu item opens the structure with the root Forms folder; opening a
+  form makes the root folder disappear from the structure view until the
+  Forms menu item is clicked again. Reported to be fixable with a YAML
+  config — investigate which one.
 
 ## 9. Implementation & verification
 

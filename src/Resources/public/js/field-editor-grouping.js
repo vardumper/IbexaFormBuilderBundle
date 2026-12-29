@@ -244,9 +244,10 @@
         });
     }
     function groupRows(form) {
+        // Collect rows first: removing an existing wrapper detaches them.
+        var rows = Array.prototype.slice.call(form.querySelectorAll('.ibexa-field-edit.ibexa-form-field'));
         var existing = form.querySelector('.fb-editor-layout');
         if (existing) existing.remove();
-        var rows = Array.prototype.slice.call(form.querySelectorAll('.ibexa-field-edit.ibexa-form-field'));
         var fieldNames = rows.map(function (row) {
             return fieldFromName((row.querySelector('input, select, textarea') || {}).name);
         }).filter(Boolean);
@@ -283,9 +284,13 @@
                 sidebar.appendChild(details);
             }
         });
-        var first = rows[0];
+        // Capture the anchor before moving rows into the wrapper:
+        // afterwards `first` is inside `wrapper`, and inserting the
+        // wrapper into its own descendant throws HierarchyRequestError.
+        var anchorParent = rows[0].parentNode;
+        var anchorNext = rows[0].nextSibling;
         wrapper.appendChild(main); wrapper.appendChild(sidebar);
-        first.parentNode.insertBefore(wrapper, first);
+        anchorParent.insertBefore(wrapper, anchorNext);
         rows.forEach(function (row) {
             var f = fieldFromName((row.querySelector('input, select, textarea') || {}).name);
             if (f === 'role') filterRoleOptions(row, type);
