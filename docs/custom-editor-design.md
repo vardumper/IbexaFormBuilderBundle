@@ -48,17 +48,21 @@ is exported and covered by `tests/js/field-editor-grouping.test.js`
 - **DOM grouping** depends on the `.ibexa-field-edit` row markup and input
   name shape; if Ibexa changes them, grouping silently no-ops (rows stay
   in the original flat order, which the interim reorder already improves).
-- **No CSS shipped yet**: `.fb-editor-layout` / `.fb-editor-main` /
-  `.fb-editor-sidebar` / `.fb-editor-section` need styles (two-column
-  grid, sidebar collapsibles). Add `src/Resources/public/css/field-editor-grouping.css`
-  and load it from the same wrapper template.
-- **Per-type `role` allowlists** (§5.1 of the plan) are not yet enforced
-  in the editor; the generic 34-value list remains. Enforce in a follow-up
-  by filtering the `role` selection options per type in the JS layer
-  (hide invalid options) or in field definitions.
-- **Server-side §5 suppression** (stripping suppressed `aria_*` values in
-  `ContentFormFactory`) is not yet implemented; the JS hides the rows,
-  but a stale stored value would still render. Next step.
+- **CSS shipped**: `src/Resources/public/css/field-editor-grouping.css`
+  (two-column grid, sidebar `<details>`, responsive single column under
+  900px), loaded from the wrapper template. Not yet visually verified in
+  a live install.
+- **Per-type `role` allowlists** (§5.1 of the plan) are enforced twice:
+  the JS disables non-allowed `role` options (keeping a stored value
+  visible), and `ContentFormFactory::isAllowedRole()` drops disallowed
+  roles at render. The field-definition selection list itself still
+  offers all 34 values, deliberately, so existing content with a
+  disallowed stored value stays editable.
+- **Server-side §5 suppression** is implemented in
+  `ContentFormFactory::buildFieldOptions()`: `aria_*` twins of set native
+  attributes (`hidden`, `disabled`, `readonly`, `required`, `checked`,
+  `selected`) and `aria-label`/`aria-labelledby` when a visible label
+  exists are stripped at render, even for stale stored values.
 - **On-the-fly / embedded editing** (`layout_content_after.html.twig`)
   does not go through this template swap; grouping applies to the full
   edit view only.

@@ -157,6 +157,34 @@
         try { storage.setItem(storageKey(type, sectionId), open ? '1' : '0'); } catch (e) { /* storage unavailable */ }
     }
 
+    // Per-type role allowlist (plan §5.1). Mirrors ContentFormFactory::ROLE_ALLOWLIST.
+    // Non-allowed options are disabled, never removed, so a stored value stays visible.
+    var ROLE_ALLOWLIST = {
+        form_builder_form: ['form', 'search'],
+        form_builder_input: ['combobox', 'switch', 'textbox', 'slider', 'spinbutton'],
+        form_builder_textarea: ['textbox'],
+        form_builder_select: ['combobox', 'listbox'],
+        form_builder_option: ['option'],
+        form_builder_optgroup: ['group'],
+        form_builder_fieldset: ['group'],
+        form_builder_horizontal_group: ['group'],
+        form_builder_button: ['button', 'link'],
+        form_builder_datalist: [],
+        form_builder_output: ['status', 'alert'],
+        form_builder_progress: ['progressbar'],
+        form_builder_meter: ['meter'],
+    };
+
+    function filterRoleOptions(row, type) {
+        var select = row.querySelector('select[name*="[form_builder_role]"]');
+        if (!select) return;
+        var allowed = ROLE_ALLOWLIST['form_builder_' + type] || [];
+        Array.prototype.forEach.call(select.options, function (option) {
+            if (option.value === '' || option.selected) return; // keep placeholder and stored value
+            option.disabled = allowed.indexOf(option.value) === -1;
+        });
+    }
+
     // --- DOM layer (browser only) ---
     function fieldFromName(name) {
         var m = /\[form_builder_[a-z_]+\]\[form_builder_([a-z_0-9]+)\]/.exec(name || '');
@@ -232,6 +260,10 @@
         var first = rows[0];
         wrapper.appendChild(main); wrapper.appendChild(sidebar);
         first.parentNode.insertBefore(wrapper, first);
+        rows.forEach(function (row) {
+            var f = fieldFromName((row.querySelector('input, select, textarea') || {}).name);
+            if (f === 'role') filterRoleOptions(row, type);
+        });
         applyConditionalsAndSuppression(rows, type);
         form.addEventListener('change', function () { applyConditionalsAndSuppression(rows, type); });
     }
@@ -243,6 +275,7 @@
 
     var api = {
         SECTIONS: SECTIONS, CONDITIONALS: CONDITIONALS, ARIA_SUPPRESSION: ARIA_SUPPRESSION,
+        ROLE_ALLOWLIST: ROLE_ALLOWLIST,
         classify: classify, isVisibleByConditionals: isVisibleByConditionals,
         isSuppressedByNative: isSuppressedByNative, isTruthy: isTruthy,
         storageKey: storageKey, loadOpenState: loadOpenState, saveOpenState: saveOpenState,
