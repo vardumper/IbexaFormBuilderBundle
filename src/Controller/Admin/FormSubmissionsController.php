@@ -44,7 +44,7 @@ final class FormSubmissionsController extends Controller
         $pagerfanta->setMaxPerPage(self::PER_PAGE);
         $pagerfanta->setCurrentPage(\max(1, (int) $request->query->get('page', 1)));
 
-        return $this->render('@IbexaFormBuilderBundle/admin/form_submissions/list.html.twig', [
+        return $this->render('@VardumperIbexaFormBuilderBundle/admin/form_submissions/list.html.twig', [
             'submissions' => $pagerfanta,
             'filterForm' => $filterForm->createView(),
         ]);
@@ -58,7 +58,7 @@ final class FormSubmissionsController extends Controller
             throw $this->createNotFoundException(sprintf('Form submission #%d not found.', $id));
         }
 
-        return $this->render('@IbexaFormBuilderBundle/admin/form_submissions/view.html.twig', [
+        return $this->render('@VardumperIbexaFormBuilderBundle/admin/form_submissions/view.html.twig', [
             'submission' => $submission,
         ]);
     }

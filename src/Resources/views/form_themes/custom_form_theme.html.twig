@@ -2,11 +2,11 @@
 Custom form theme optimized for performance
 
 Usage:
-1. Per-form: {% form_theme form '@IbexaFormBuilderBundle/form_themes/custom_form_theme.html.twig' %}
+1. Per-form: {% form_theme form '@VardumperIbexaFormBuilderBundle/form_themes/custom_form_theme.html.twig' %}
 2. Globally: Add to config/packages/twig.yaml:
    twig:
        form_themes:
-           - '@IbexaFormBuilderBundle/form_themes/custom_form_theme.html.twig'
+           - '@VardumperIbexaFormBuilderBundle/form_themes/custom_form_theme.html.twig'
 
 Note: Originally used Twig Components extensively, but this caused performance issues
 (193k+ TwigPreLexer::consume calls per request). Now using plain HTML for better performance.

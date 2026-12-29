@@ -27,7 +27,7 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
     {
         $container->prependExtensionConfig('twig', [
             'paths' => [
-                \dirname(__DIR__) . '/Resources/views' => 'IbexaFormBuilderBundle',
+                \dirname(__DIR__) . '/Resources/views' => 'VardumperIbexaFormBuilderBundle',
             ],
         ]);
 

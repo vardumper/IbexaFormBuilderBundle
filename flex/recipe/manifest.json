@@ -1,6 +1,6 @@
 {
     "bundles": {
-        "vardumper\\IbexaFormBuilderBundle\\IbexaFormBuilderBundle": ["all"]
+        "vardumper\\IbexaFormBuilderBundle\\VardumperIbexaFormBuilderBundle": ["all"]
     },
     "copy-from-recipe": {
         "config/": "%CONFIG_DIR%/",

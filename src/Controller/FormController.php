@@ -131,7 +131,7 @@ final class FormController extends AbstractController
             }
         }
 
-        $response = new Response($this->renderView('@IbexaFormBuilderBundle/form/form.html.twig', [
+        $response = new Response($this->renderView('@VardumperIbexaFormBuilderBundle/form/form.html.twig', [
             'form' => $form->createView(),
             'contentId' => $contentId,
         ]));

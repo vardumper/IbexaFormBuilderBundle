@@ -120,7 +120,7 @@ doctrine:
 ```yaml
 # config/routes/ibexa_form_builder.yaml
 ibexa_form_builder_routes:
-    resource: '@IbexaFormBuilderBundle/config/routes.yaml'
+    resource: '@VardumperIbexaFormBuilderBundle/config/routes.yaml'
 ```
 
 ### Run the migration

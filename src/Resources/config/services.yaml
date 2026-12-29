@@ -8,4 +8,4 @@ services:
         exclude:
             - '../../DependencyInjection/'
             - '../../Entity/'
-            - '../../IbexaFormBuilderBundle.php'
+            - '../../VardumperIbexaFormBuilderBundle.php'
