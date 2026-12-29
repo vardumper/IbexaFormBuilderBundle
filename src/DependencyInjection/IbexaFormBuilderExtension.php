@@ -12,6 +12,11 @@ use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 
 final class IbexaFormBuilderExtension extends Extension implements PrependExtensionInterface
 {
+    public function getAlias(): string
+    {
+        return 'vardumper_ibexa_form_builder';
+    }
+
     public function load(array $configs, ContainerBuilder $container): void
     {
         $configuration = new Configuration();
