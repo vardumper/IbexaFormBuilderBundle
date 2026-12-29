@@ -1,33 +1,31 @@
-<table align="center" style="border-collapse:collapse !important; border:none !important;">
-  <tr style="border:0px none; border-top: 0px none !important;">
-    <td align="center" valign="middle" style="padding:0 1rem; border:none !important;">
-      <a href="https://ibexa.co" target="_blank">
-        <img src="https://vardumper.github.io/extended-htmldocument/logo-ibexa.svg" style="display:block; height:75px; width:auto; max-width:300px;" alt="Ibexa Logo" />
-      </a>
-    </td>
-  </tr>
-</table>
+<!-- Header logos: no <table> — GitHub strips inline styles from table/tr/td,
+     so border:none never reaches the browser and cells render with a 1px outline.
+     A centered <p> with inline-block images keeps the logo borderless. -->
+<p align="center">
+  <a href="https://ibexa.co" target="_blank">
+    <img src="https://vardumper.github.io/extended-htmldocument/logo-ibexa.svg" style="display:inline-block; vertical-align:top; height:85px; width:auto; max-width:300px;" alt="Ibexa Logo" />
+  </a>
+</p>
 <h1 align="center">IbexaFormBuilderBundle</h1>
 
 <p align="center" dir="auto">
-    <a href="https://packagist.org/packages/vardumper/ibexa-form-builder-bundle" rel="nofollow">
-        <img src="https://poser.pugx.org/vardumper/ibexa-form-builder-bundle/v/stable" alt="Latest Stable Version" />
+    <a href="https://dtrack.erikpoehler.us/projects/35387247-fc1e-4677-8c89-7bfa4c753cbb"><img src="https://dtrack.erikpoehler.us/api/v1/badge/vulns/project/35387247-fc1e-4677-8c89-7bfa4c753cbb?apiKey=odt_nG83W_EAcQZkk6b5KqknIVoK8nfNjSz38Ompnn" alt="Dependency Track"></a>
+    <a href="https://github.com/vardumper/IbexaFormBuilderBundle/releases/latest" rel="nofollow">
+        <img src="https://img.shields.io/github/v/release/vardumper/IbexaFormBuilderBundle" alt="Latest release" />
     </a>
-    <img src="https://img.shields.io/packagist/dt/vardumper/ibexa-form-builder-bundle" alt="Total Downloads" />
+    <a href="https://packagist.org/packages/vardumper/ibexa-form-builder-bundle" rel="nofollow"><img src="https://img.shields.io/packagist/dt/vardumper/ibexa-form-builder-bundle" alt="Total Downloads" /></a>
     <img src="https://img.shields.io/badge/license-mit-red" alt="License" />
-    <img src="https://img.shields.io/badge/unit%20tests-passing-green?style=flat&amp;color=%234c1" style="max-width: 100%;">
-    <img src="https://raw.githubusercontent.com/vardumper/IbexaFormBuilderBundle/refs/heads/main/coverage.svg">
-    <a href="https://dtrack.erikpoehler.us/projects/35387247-fc1e-4677-8c89-7bfa4c753cbb"><img src="https://dtrack.erikpoehler.us/api/v1/badge/vulns/project/35387247-fc1e-4677-8c89-7bfa4c753cbb?apiKey=odt_nG83W_EAcQZkk6b5KqknIVoK8nfNjSz38Ompnn" ></a>
+    <img src="https://img.shields.io/badge/unit%20tests-passing-green?style=flat&amp;color=%234c1" alt="Unit tests passing">
+    <img src="https://raw.githubusercontent.com/vardumper/IbexaFormBuilderBundle/refs/heads/main/coverage.svg" alt="Code Coverage" />
+    <img src="https://img.shields.io/badge/Ibexa-5.x-blue" alt="Ibexa 5.x" />
 </p>
-
 Standalone Ibexa DXP bundle for rendering frontend-facing forms managed as Ibexa content. Forms are modelled as a content type tree — each field (input, textarea, select, choice, fieldset, horizontal group, button) is a separate content item nested under a form content item. Submissions are stored in a dedicated database table and/or delivered via email.
 
 ## Requirements
 
-* PHP >= 8.3
-* Ibexa DXP >= v4.4 or >= v5.0
-* Symfony 5.4.x or 7.x
-* Doctrine ORM ^2.11 or ^3.0
+* **Ibexa 5 line (`^1.0.0`)**: Ibexa DXP `^5.0`, PHP `>=8.3`, Symfony `^7.4`
+* Doctrine ORM `^2.11` or `^3.0`
+* Ibexa 6 support lives on the `ibexa-6` branch (`^2.0.0`): Ibexa DXP `^6.0`, PHP `>=8.5`, Symfony `^8.1`
 
 ## Features
 

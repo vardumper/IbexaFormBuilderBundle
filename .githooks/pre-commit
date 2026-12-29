@@ -133,7 +133,7 @@ if [ -x $PHPMD ]; then
 fi
 
 run_phpmd() {
-  RUN "$PHPMD" "$1" text phpmd.xml
+  RUN "$PHPMD" "$1" text ruleset.xml
 }
 
 if $HAS_PHPMD; then
@@ -187,10 +187,13 @@ if [ -x $PEST ]; then
 fi
 printf "${YELLOW}Pest Unit Tests${NC}\n"
 if $HAS_PEST; then
-    if RUN $PEST --testdox --colors=always; then
-      # All good, also re-generate clover.xml
-        $PEST --coverage --coverage-clover clover.xml
-        git add clover.xml
+    if RUN $PEST --testdox --colors=always --coverage --coverage-clover clover.xml; then
+      # All good: regenerate the coverage badge from clover.xml and stage both
+        if php bin/generate-coverage-badge.php clover.xml coverage.svg; then
+            git add clover.xml coverage.svg
+        else
+            PASS=false
+        fi
         printf "${GREEN}Pest tests passed${NC}\n"
     else
       PASS=false

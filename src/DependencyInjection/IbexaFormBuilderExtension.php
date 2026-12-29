@@ -19,7 +19,7 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
 
         $container->setParameter('ibexa_form_builder.from_email', $config['from_email']);
 
-        $loader = new YamlFileLoader($container, new FileLocator(\dirname(__DIR__, 2) . '/config'));
+        $loader = new YamlFileLoader($container, new FileLocator(\dirname(__DIR__) . '/Resources/config'));
         $loader->load('services.yaml');
     }
 
@@ -27,7 +27,7 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
     {
         $container->prependExtensionConfig('twig', [
             'paths' => [
-                \dirname(__DIR__, 2) . '/templates' => 'IbexaFormBuilderBundle',
+                \dirname(__DIR__) . '/Resources/views' => 'IbexaFormBuilderBundle',
             ],
         ]);
 
