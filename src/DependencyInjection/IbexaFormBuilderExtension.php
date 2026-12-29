@@ -26,16 +26,12 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
 
         $loader = new YamlFileLoader($container, new FileLocator(\dirname(__DIR__) . '/Resources/config'));
         $loader->load('services.yaml');
-    }
 
-    public function prepend(ContainerBuilder $container): void
-    {
-        $container->prependExtensionConfig('twig', [
-            'paths' => [
-                \dirname(__DIR__) . '/Resources/views' => 'VardumperIbexaFormBuilderBundle',
-            ],
-        ]);
-
+        // Registered in load(), not prepend(): prepend() runs before every
+        // extension's load(), so Ibexa's own FormBuilder extension would
+        // overwrite these with its (uninstalled) /bundles/ibexaformbuilder/
+        // icon paths. This bundle is registered after the core one, so
+        // setting the parameters here wins.
         foreach ([
             'form' => 'form.svg',
             'input' => 'form-input.svg',
@@ -56,6 +52,16 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
                 ['thumbnail' => '/bundles/vardumperibexaformbuilder/icons/' . $icon],
             );
         }
+    }
+
+    public function prepend(ContainerBuilder $container): void
+    {
+        $container->prependExtensionConfig('twig', [
+            'paths' => [
+                \dirname(__DIR__) . '/Resources/views' => 'VardumperIbexaFormBuilderBundle',
+            ],
+        ]);
+
 
         $container->prependExtensionConfig('doctrine', [
             'orm' => [
