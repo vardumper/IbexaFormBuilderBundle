@@ -1,2 +1,2 @@
 ibexa_form_builder_routes:
-    resource: '@IbexaFormBuilderBundle/Resources/config/routes.yaml'
+    resource: '@IbexaFormBuilderBundle/src/Resources/config/routes.yaml'
