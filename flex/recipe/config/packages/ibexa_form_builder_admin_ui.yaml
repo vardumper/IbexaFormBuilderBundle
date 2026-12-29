@@ -10,20 +10,20 @@ ibexa:
         admin_group:
             content_type:
                 form_builder_form:
-                    thumbnail: /bundles/ibexaformbuilder/icons/form.svg
+                    thumbnail: /bundles/vardumperibexaformbuilder/icons/form.svg
                 form_builder_input:
-                    thumbnail: /bundles/ibexaformbuilder/icons/form-input.svg
+                    thumbnail: /bundles/vardumperibexaformbuilder/icons/form-input.svg
                 form_builder_textarea:
-                    thumbnail: /bundles/ibexaformbuilder/icons/textbox.svg
+                    thumbnail: /bundles/vardumperibexaformbuilder/icons/textbox.svg
                 form_builder_select:
-                    thumbnail: /bundles/ibexaformbuilder/icons/icons-sprite.svg#select
+                    thumbnail: /bundles/vardumperibexaformbuilder/icons/icons-sprite.svg#select
                 form_builder_option:
-                    thumbnail: /bundles/ibexaformbuilder/icons/icons-sprite.svg#option
+                    thumbnail: /bundles/vardumperibexaformbuilder/icons/icons-sprite.svg#option
                 form_builder_fieldset:
-                    thumbnail: /bundles/ibexaformbuilder/icons/folder.svg
+                    thumbnail: /bundles/vardumperibexaformbuilder/icons/folder.svg
                 form_builder_horizontal_group:
-                    thumbnail: /bundles/ibexaformbuilder/icons/group.svg
+                    thumbnail: /bundles/vardumperibexaformbuilder/icons/group.svg
                 form_builder_button:
-                    thumbnail: /bundles/ibexaformbuilder/icons/enter.svg
+                    thumbnail: /bundles/vardumperibexaformbuilder/icons/enter.svg
                 form_builder_choice:
-                    thumbnail: /bundles/ibexaformbuilder/icons/icons-sprite.svg#choice
+                    thumbnail: /bundles/vardumperibexaformbuilder/icons/icons-sprite.svg#choice

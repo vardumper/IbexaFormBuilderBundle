@@ -37,23 +37,23 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
         ]);
 
         foreach ([
-            'form' => 'form-check-square',
-            'input' => 'form-input',
-            'textarea' => 'form-input-multi-line',
-            'select' => 'form-dropdown',
-            'option' => 'list-bullet',
-            'optgroup' => 'list-content',
-            'fieldset' => 'form-data',
-            'horizontal_group' => 'form-check-list',
-            'button' => 'send',
-            'datalist' => 'list-number',
-            'output' => 'file-text',
-            'progress' => 'chart-gauges',
-            'meter' => 'chart-gauges',
+            'form' => 'form.svg',
+            'input' => 'form-input.svg',
+            'textarea' => 'textbox.svg',
+            'select' => 'select.png',
+            'option' => 'icons-sprite.svg#option',
+            'optgroup' => 'group.svg',
+            'fieldset' => 'folder.svg',
+            'horizontal_group' => 'icons-sprite.svg#horizontal-group',
+            'button' => 'button.png',
+            'datalist' => 'text-input.png',
+            'output' => 'paragraph.svg',
+            'progress' => 'progress.png',
+            'meter' => 'lightswitch.png',
         ] as $shortIdentifier => $icon) {
             $container->setParameter(
                 'ibexa.site_access.config.default.content_type.form_builder_' . $shortIdentifier . '.thumbnail',
-                '/bundles/ibexaadminuiassets/vendors/ids-assets/dist/img/all-icons.svg#' . $icon,
+                '/bundles/vardumperibexaformbuilder/icons/' . $icon,
             );
         }
 
