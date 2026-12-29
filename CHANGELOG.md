@@ -5,6 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-29
+
+### Added
+
+- Grouped field editor: the Admin UI edit form for `form_builder_*` types
+  is split into a main column (Identity, Presentation, type-specific,
+  Validation) and a sidebar of `<details>` blocks (HTML attributes,
+  Accessibility, Advanced), with conditional hiding of irrelevant fields
+  (values preserved), `localStorage` persistence of open/closed sections,
+  and per-type `role` allowlists. Field definitions are reordered into
+  the same skeleton for fresh installs.
+- `expanded` field on `form_builder_select` (renders checkboxes/radios
+  instead of a dropdown).
+- Option `aria_*` attributes are rendered via `choice_attr`, and a
+  disabled `optgroup` disables all its child options.
+
+### Fixed
+
+- Dead editor attributes are now wired through `ContentFormFactory`:
+  `accesskey`, `autocapitalize`, `contenteditable`, `spellcheck`,
+  `alt`, `src`, `height`, `width`, form-level attributes, option
+  `disabled`/`selected`, and `optgroup` grouping. Select choices are no
+  longer skipped (`isOptionContent` identifier mismatch), and
+  `input type=image|month|week|datetime-local` no longer crashes.
+- Native HTML attributes take precedence over their `aria_*` twins at
+  render time (suppressed when the native attribute is set).
+- The Forms menu item keeps the content structure rooted at the Forms
+  container; `OrderSyncListener` covers all 12 field types.
+- `install-content-types` now syncs labels/descriptions of existing
+  field definitions (e.g. the Action URL helptext explaining that the
+  bundle handles submission itself).
+
 ## [2.1.2] - 2026-12-29
 
 ### Added
