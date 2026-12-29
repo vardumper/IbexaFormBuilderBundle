@@ -25,6 +25,12 @@ function formBuilderEditView(string $contentTypeIdentifier): ContentEditView
     return $view;
 }
 
+it('subscribes to the ezpublish.pre_content_view event name, not the class', function (): void {
+    expect(FormBuilderContentEditViewListener::getSubscribedEvents())->toBe([
+        \Ibexa\Core\MVC\Symfony\MVCEvents::PRE_CONTENT_VIEW => 'onPreContentView',
+    ]);
+});
+
 it('swaps the edit template for form_builder_* content types', function (): void {
     $view = formBuilderEditView('form_builder_input');
 
