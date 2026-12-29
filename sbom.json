@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:26523079-cd83-471d-8100-87d22c1ca27a",
+  "serialNumber": "urn:uuid:83a3cfe1-6962-4506-b459-624104daac1c",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-29T15:04:22+00:00",
+    "timestamp": "2026-12-29T15:37:14+00:00",
     "tools": {
       "components": [
         {
@@ -20,7 +20,7 @@
       ]
     },
     "component": {
-      "bom-ref": "2a076421-3d43-4294-a99c-457813affc1b",
+      "bom-ref": "1dfa7809-6cbd-45b2-8120-60e5bd90a71d",
       "type": "application",
       "name": ".",
       "properties": [
@@ -33,7 +33,7 @@
   },
   "components": [
     {
-      "bom-ref": "2760055a-99ee-4879-b013-2865f29faac0",
+      "bom-ref": "443de6ff-073e-4b20-b627-4d01e9bee263",
       "type": "application",
       "name": "composer.lock",
       "properties": [
@@ -4994,7 +4994,13 @@
   ],
   "dependencies": [
     {
-      "ref": "2760055a-99ee-4879-b013-2865f29faac0",
+      "ref": "1dfa7809-6cbd-45b2-8120-60e5bd90a71d",
+      "dependsOn": [
+        "443de6ff-073e-4b20-b627-4d01e9bee263"
+      ]
+    },
+    {
+      "ref": "443de6ff-073e-4b20-b627-4d01e9bee263",
       "dependsOn": [
         "pkg:composer/doctrine/doctrine-bundle@3.4.2",
         "pkg:composer/doctrine/orm@3.8.0",
@@ -5019,12 +5025,6 @@
         "pkg:composer/symfony/routing@v8.2.2",
         "pkg:composer/symplify/easy-coding-standard@13.3.28",
         "pkg:composer/twig/twig@v3.32.1"
-      ]
-    },
-    {
-      "ref": "2a076421-3d43-4294-a99c-457813affc1b",
-      "dependsOn": [
-        "2760055a-99ee-4879-b013-2865f29faac0"
       ]
     },
     {
