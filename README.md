@@ -9,7 +9,7 @@
 <h1 align="center">IbexaFormBuilderBundle</h1>
 
 <p align="center" dir="auto">
-    <a href="https://dtrack.erikpoehler.us/projects/35387247-fc1e-4677-8c89-7bfa4c753cbb"><img src="https://dtrack.erikpoehler.us/api/v1/badge/vulns/project/35387247-fc1e-4677-8c89-7bfa4c753cbb?apiKey=odt_nG83W_EAcQZkk6b5KqknIVoK8nfNjSz38Ompnn" alt="Dependency Track"></a>
+    <a href="https://dtrack.erikpoehler.us/projects/599a2bc2-1a7d-4b87-a1bf-ded2d715161c"><img src="https://dtrack.erikpoehler.us/api/v1/badge/vulns/project/599a2bc2-1a7d-4b87-a1bf-ded2d715161c?apiKey=odt_nG83W_EAcQZkk6b5KqknIVoK8nfNjSz38Ompnn" alt="Dependency Track"></a>
     <a href="https://github.com/vardumper/IbexaFormBuilderBundle/releases/latest" rel="nofollow">
         <img src="https://img.shields.io/github/v/release/vardumper/IbexaFormBuilderBundle" alt="Latest release" />
     </a>
