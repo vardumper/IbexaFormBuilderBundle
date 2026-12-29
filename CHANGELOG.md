@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.2] - 2026-12-29
+
+### Added
+
+- "Forms" item in the Admin UI main menu on installations without Ibexa's
+  own Form Builder bundle (no duplicate when the core bundle is present),
+  plus `vardumper:form-builder:create-forms-container` to create the
+  "Forms" container it links to, and a `forms_location_id` bundle config
+  option (default 55) for pointing the menu at a different location.
+
+### Fixed
+
+- Content-type icons now render for all 13 `form_builder_*` types: the
+  thumbnails are registered for both the `default` and `admin_group`
+  scopes in `load()` (previously the core bundle's Flex recipe config
+  overwrote them with uninstalled `/bundles/ibexaformbuilder/` paths),
+  and all icons are `<symbol>` definitions in one sprite so they scale
+  and center in the 20px viewport instead of anchoring top-left at
+  `1em`. Strokes thinned by 0.5 to match Ibexa's IDS icons.
+
 ## [1.2.1] - 2026-12-29
 
 ### Fixed
