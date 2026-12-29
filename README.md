@@ -17,7 +17,7 @@
     <img src="https://img.shields.io/badge/license-mit-red" alt="License" />
     <img src="https://img.shields.io/badge/unit%20tests-passing-green?style=flat&amp;color=%234c1" alt="Unit tests passing">
     <img src="https://raw.githubusercontent.com/vardumper/IbexaFormBuilderBundle/refs/heads/main/coverage.svg" alt="Code Coverage" />
-    <img src="https://img.shields.io/badge/Ibexa-6.x-blue" alt="Ibexa 6.x" />
+    <img src="src/Resources/badges/cohesivo-6.svg" alt="Cohesivo 6.x" />
 </p>
 Standalone Ibexa DXP bundle for rendering frontend-facing forms managed as Ibexa content. Forms are modelled as a content type tree — each field (input, textarea, select, choice, fieldset, horizontal group, button) is a separate content item nested under a form content item. Submissions are stored in a dedicated database table and/or delivered via email.
 
