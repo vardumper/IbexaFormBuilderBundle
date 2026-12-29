@@ -50,15 +50,6 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
             'output' => 'paragraph.svg',
             'progress' => 'paragraph-alt.svg',
             'meter' => 'text.svg',
-            'option' => 'icons-sprite.svg#option',
-            'optgroup' => 'group.svg',
-            'fieldset' => 'folder.svg',
-            'horizontal_group' => 'icons-sprite.svg#horizontal-group',
-            'button' => 'enter.svg',
-            'datalist' => 'text-input.svg',
-            'output' => 'paragraph.svg',
-            'progress' => 'paragraph-alt.svg',
-            'meter' => 'text.svg',
         ] as $shortIdentifier => $icon) {
             $container->setParameter(
                 'ibexa.site_access.config.default.content_type.form_builder_' . $shortIdentifier,
