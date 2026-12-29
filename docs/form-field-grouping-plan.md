@@ -404,6 +404,12 @@ Rendering as `<meter>` is an open item (§8).
   form makes the root folder disappear from the structure view until the
   Forms menu item is clicked again. Reported to be fixable with a YAML
   config — investigate which one.
+- **Editor-friendly validation constraints (follow-up):** `constraints`
+  is currently a JSON string, unpracticable for non-coders. Replace with
+  structured, editor-friendly controls (e.g. checkboxes/selects for
+  common constraints — required, min/max length, email/URL, regex
+  presets — with an advanced JSON escape hatch), while keeping the
+  existing JSON format readable for stored content. See GitHub issue.
 - **Cross-field consistency validation (follow-up):** some attribute
   combinations are meaningless, e.g. `input[type=date]` with
   `inputmode=email`. Options, in increasing strictness: (a) hide
