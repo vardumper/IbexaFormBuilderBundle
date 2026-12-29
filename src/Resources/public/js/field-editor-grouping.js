@@ -193,14 +193,20 @@
         var m = /\[form_builder_([a-z_0-9]+)\]/.exec(name || '');
         return m ? m[1] : null;
     }
-    // First input with a form_builder_* name in the row. Matrix fields
-    // (data_attributes, alpine_attributes) lead with an unnamed "Add"
-    // button, so the first input alone is not enough.
+    // Field identifier for a row: first input with a form_builder_* name.
+    // Matrix fields (data_attributes, alpine_attributes) render no named
+    // inputs inside the row shell, so fall back to the label's `for`
+    // attribute, which encodes it as ..._form_builder_<field>_value.
     function fieldFromRow(row) {
         var inputs = row.querySelectorAll('input, select, textarea');
         for (var i = 0; i < inputs.length; i++) {
             var f = fieldFromName(inputs[i].name);
             if (f) return f;
+        }
+        var label = row.querySelector('label[for]');
+        if (label) {
+            var m = /_form_builder_([a-z_0-9]+)_value$/.exec(label.getAttribute('for') || '');
+            if (m) return m[1];
         }
         return null;
     }
