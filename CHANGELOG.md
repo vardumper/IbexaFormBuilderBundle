@@ -5,16 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-29
 
 ### Changed
 
 - Homogenized layout: `config/` moved to `src/Resources/config/`,
   `templates/` to `src/Resources/views/` (extension, Twig registration and
   the Flex route recipe updated).
-- Per-major trees: Ibexa 4.x and Symfony 5.4.x dropped; `ibexa-5` pins
-  Ibexa `^5.0` / Symfony `^7.4` / PHP `>=8.3`, `ibexa-6` pins Ibexa `^6.0` /
-  Symfony `^8.1` / PHP `>=8.5`.
+- First Ibexa 6 release: Ibexa `^6.0` / Symfony `^8.1` / PHP `>=8.5`
+  (Ibexa 4.x and Symfony 5.4.x dropped; `ibexa-5` stays on 1.x).
 - Git hooks now install via `core.hooksPath`; `phpmd.xml` renamed to
   `ruleset.xml`; CI uses `actions/cache@v5` and ECS without `--ansi`;
   DTrack uploads to per-tree child projects (Trivy `v0.77.0`, CycloneDX 1.7).
