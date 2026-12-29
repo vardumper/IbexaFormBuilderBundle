@@ -8,7 +8,7 @@
       <img src="https://cohesivo.com/frontend/images/svg/logotypes/cohesivo-by-ibexa-logo-icon-gradient-name-dark.svg" style="display:inline-block; vertical-align:top; height:85px; width:auto; max-width:300px;" alt="Cohesivo Logo" />
     </picture>
   </a>
-  <!-- Form icon: Flaticon https://www.flaticon.com/free-icon/form_8898688 -->
+  <!-- Form icon: Flaticon https://www.flaticon.com/free-icon/form_13330944 -->
   <img src="src/Resources/badges/form.png" style="display:inline-block; vertical-align:top; margin-left:12px; height:85px; width:auto; max-width:220px;" alt="Form Icon" />
 </p>
 <h1 align="center">IbexaFormBuilderBundle</h1>
