@@ -30,7 +30,7 @@ Standalone Ibexa DXP bundle for rendering frontend-facing forms managed as Ibexa
 
 * **Ibexa 6 line (`^2.0.0`)**: Ibexa DXP `^6.0`, PHP `>=8.5`, Symfony `^8.1`
 * Doctrine ORM `^2.11` or `^3.0`
-* Ibexa 5 support lives on the `ibexa-5` branch (`^1.0.0`): Ibexa DXP `^5.0`, PHP `>=8.3`, Symfony `^7.4`
+* Ibexa 5 support lives on the `ibexa-5` branch (`^1.1.0`): Ibexa DXP `^5.0`, PHP `>=8.3`, Symfony `^7.4`
 
 ## Features
 
@@ -54,7 +54,7 @@ If your project uses [Symfony Flex](https://symfony.com/doc/current/setup/flex.h
 "extra": {
     "symfony": {
         "endpoint": [
-            "https://raw.githubusercontent.com/vardumper/IbexaFormBuilderBundle/main/flex/",
+            "https://raw.githubusercontent.com/vardumper/IbexaFormBuilderBundle/main/flex/index.json",
             "flex://defaults"
         ]
     }
@@ -99,7 +99,7 @@ bin/console ibexa:form-builder:install-content-types
 ```php
 return [
     // ...
-    vardumper\IbexaFormBuilderBundle\IbexaFormBuilderBundle::class => ['all' => true],
+    vardumper\IbexaFormBuilderBundle\VardumperIbexaFormBuilderBundle::class => ['all' => true],
 ];
 ```
 
