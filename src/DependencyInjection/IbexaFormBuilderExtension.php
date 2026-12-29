@@ -36,6 +36,27 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
             ],
         ]);
 
+        foreach ([
+            'form' => 'form-check-square',
+            'input' => 'form-input',
+            'textarea' => 'form-input-multi-line',
+            'select' => 'form-dropdown',
+            'option' => 'list-bullet',
+            'optgroup' => 'list-content',
+            'fieldset' => 'form-data',
+            'horizontal_group' => 'form-check-list',
+            'button' => 'send',
+            'datalist' => 'list-number',
+            'output' => 'file-text',
+            'progress' => 'chart-gauges',
+            'meter' => 'chart-gauges',
+        ] as $shortIdentifier => $icon) {
+            $container->setParameter(
+                'ibexa.site_access.config.default.content_type.form_builder_' . $shortIdentifier . '.thumbnail',
+                '/bundles/ibexaadminuiassets/vendors/ids-assets/dist/img/all-icons.svg#' . $icon,
+            );
+        }
+
         $container->prependExtensionConfig('doctrine', [
             'orm' => [
                 'mappings' => [
