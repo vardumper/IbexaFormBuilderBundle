@@ -404,6 +404,20 @@ Rendering as `<meter>` is an open item (§8).
   form makes the root folder disappear from the structure view until the
   Forms menu item is clicked again. Reported to be fixable with a YAML
   config — investigate which one.
+- **Cross-field consistency validation (follow-up):** some attribute
+  combinations are meaningless, e.g. `input[type=date]` with
+  `inputmode=email`. Options, in increasing strictness: (a) hide
+  irrelevant `inputmode` values per `type` (extend the conditional-hide
+  rules — `inputmode` only for text-like types, and restrict its options
+  to `text`/`decimal`/`numeric`/`tel`/`search`/`url`/`email`); (b) JS
+  warning on save when an inconsistent pair is set (non-blocking, value
+  preserved); (c) server-side validation in `ContentFormFactory` that
+  drops inconsistent attributes at render (e.g. ignore `inputmode` for
+  date/time/number/range/checkbox/radio/file types). Prefer (a) + (c):
+  hide what can't apply, and never render a contradictory pair even from
+  stale stored values. Same treatment for other pairs: `autocomplete`
+  tokens vs `type`, `pattern`/`maxlength` on non-text types,
+  `aria-valuemin/max/now` vs `type`, `popover` on non-interactive types.
 
 ## 9. Implementation & verification
 
