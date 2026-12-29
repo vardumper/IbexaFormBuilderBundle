@@ -23,7 +23,7 @@ Standalone Ibexa DXP bundle for rendering frontend-facing forms managed as Ibexa
 
 ## Requirements
 
-* **Ibexa 5 line (`^1.0.0`)**: Ibexa DXP `^5.0`, PHP `>=8.3`, Symfony `^7.4`
+* **Ibexa 5 line (`^1.1.0`)**: Ibexa DXP `^5.0`, PHP `>=8.3`, Symfony `^7.4`
 * Doctrine ORM `^2.11` or `^3.0`
 * Ibexa 6 support lives on the `ibexa-6` branch (`^2.0.0`): Ibexa DXP `^6.0`, PHP `>=8.5`, Symfony `^8.1`
 

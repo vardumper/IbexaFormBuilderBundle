@@ -81,7 +81,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-ibexa-5": "1.0.x-dev"
+            "dev-ibexa-5": "1.1.x-dev"
         }
     },
     "funding": [
