@@ -2,9 +2,15 @@
    form_builder_* content types in the Ibexa Admin UI edit form.
    Loaded only via the bundle's content_edit template wrapper. */
 
+/* The stock edit container caps at 51.25rem, which starves the sidebar.
+   Widen it only while a grouped (form_builder_*) form is present. */
+.ibexa-edit-content__container:has(.fb-editor-layout) {
+    max-width: 90rem;
+}
+
 .fb-editor-layout {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.6fr) minmax(20rem, 1fr);
     gap: 1.5rem;
     align-items: start;
 }

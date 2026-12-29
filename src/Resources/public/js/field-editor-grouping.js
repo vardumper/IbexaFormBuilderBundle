@@ -193,6 +193,17 @@
         var m = /\[form_builder_([a-z_0-9]+)\]/.exec(name || '');
         return m ? m[1] : null;
     }
+    // First input with a form_builder_* name in the row. Matrix fields
+    // (data_attributes, alpine_attributes) lead with an unnamed "Add"
+    // button, so the first input alone is not enough.
+    function fieldFromRow(row) {
+        var inputs = row.querySelectorAll('input, select, textarea');
+        for (var i = 0; i < inputs.length; i++) {
+            var f = fieldFromName(inputs[i].name);
+            if (f) return f;
+        }
+        return null;
+    }
     // The content type is not in the input names, so detect it from the
     // set of field identifiers present (distinctive fields per type).
     var TYPE_SIGNATURES = [
@@ -228,7 +239,7 @@
     function collectValues(rows) {
         var values = {};
         rows.forEach(function (row) {
-            var f = fieldFromName((row.querySelector('input, select, textarea') || {}).name);
+            var f = fieldFromRow(row);
             if (f) values[f] = readValue(row, f);
         });
         return values;
@@ -236,7 +247,7 @@
     function applyConditionalsAndSuppression(rows, type) {
         var values = collectValues(rows);
         rows.forEach(function (row) {
-            var f = fieldFromName((row.querySelector('input, select, textarea') || {}).name);
+            var f = fieldFromRow(row);
             if (!f) return;
             var hide = !isVisibleByConditionals(type, f, values) || isSuppressedByNative(f, values);
             row.style.display = hide ? 'none' : '';
@@ -249,7 +260,7 @@
         var existing = form.querySelector('.fb-editor-layout');
         if (existing) existing.remove();
         var fieldNames = rows.map(function (row) {
-            return fieldFromName((row.querySelector('input, select, textarea') || {}).name);
+            return fieldFromRow(row);
         }).filter(Boolean);
         var type = detectType(fieldNames);
         if (!type) return;
@@ -260,7 +271,7 @@
         var anchorNext = rows[0].nextSibling;
         var bySection = {};
         rows.forEach(function (row) {
-            var f = fieldFromName((row.querySelector('input, select, textarea') || {}).name);
+            var f = fieldFromRow(row);
             if (!f) return;
             (bySection[classify(type, f)] = bySection[classify(type, f)] || []).push(row);
         });
@@ -292,7 +303,7 @@
         wrapper.appendChild(main); wrapper.appendChild(sidebar);
         anchorParent.insertBefore(wrapper, anchorNext);
         rows.forEach(function (row) {
-            var f = fieldFromName((row.querySelector('input, select, textarea') || {}).name);
+            var f = fieldFromRow(row);
             if (f === 'role') filterRoleOptions(row, type);
         });
         applyConditionalsAndSuppression(rows, type);

@@ -76,6 +76,11 @@ test('parses field from real Ibexa input names', () => {
     assert.strictEqual(api.fieldFromName('ezplatform_content_forms_content_edit[fieldsData][form_builder_name][value]'), 'name');
 });
 
+test('classifies matrix escape hatches as advanced', () => {
+    assert.strictEqual(api.classify('input', 'data_attributes'), 'advanced');
+    assert.strictEqual(api.classify('input', 'alpine_attributes'), 'advanced');
+});
+
 test('detects the content type from the field set', () => {
     assert.strictEqual(api.detectType(['name', 'method', 'submission_action', 'notification_email']), 'form');
     assert.strictEqual(api.detectType(['name', 'label', 'type', 'value', 'accept', 'pattern']), 'input');
