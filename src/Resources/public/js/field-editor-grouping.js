@@ -211,29 +211,32 @@
         return null;
     }
     // The content type is not in the input names, so detect it from the
-    // set of field identifiers present (distinctive fields per type).
-    var TYPE_SIGNATURES = [
-        ['form', ['submission_action']],
-        ['meter', ['low', 'high', 'optimum']],
-        ['progress', ['value', 'max']],
-        ['output', ['default_value', 'for']],
-        ['input', ['type', 'accept', 'pattern']],
-        ['textarea', ['rows', 'cols']],
-        ['select', ['multiple', 'size']],
-        ['button', ['type', 'value']],
-        ['option', ['value', 'selected']],
-        ['optgroup', ['label', 'disabled']],
-        ['fieldset', ['hide_label', 'disabled']],
-        ['datalist', ['id', 'hidden']],
-        ['horizontal_group', ['name', 'label', 'helper_text', 'order']],
-    ];
+    // set of field identifiers present. Decision tree, not signatures:
+    // fields hydrate at different times, so requiring several distinctive
+    // fields mis-detects (e.g. rows/cols appear before accept/pattern).
     function detectType(fieldNames) {
         var present = {};
         fieldNames.forEach(function (f) { present[f] = true; });
-        for (var i = 0; i < TYPE_SIGNATURES.length; i++) {
-            var sig = TYPE_SIGNATURES[i][1];
-            if (sig.every(function (f) { return present[f]; })) return TYPE_SIGNATURES[i][0];
+        var has = function () {
+            for (var i = 0; i < arguments.length; i++) if (present[arguments[i]]) return true;
+            return false;
+        };
+        if (present.submission_action) return 'form';
+        if (has('low', 'high', 'optimum')) return 'meter';
+        if (present.type) {
+            return has('accept', 'pattern', 'checked', 'min', 'max', 'step', 'maxlength', 'minlength', 'list', 'dirname', 'placeholder', 'multiple', 'size')
+                ? 'input'
+                : 'button';
         }
+        if (has('rows', 'cols', 'wrap')) return 'textarea';
+        if (present.value && present.max) return 'progress';
+        if (has('default_value', 'for')) return 'output';
+        if (present.value && present.selected) return 'option';
+        if (has('multiple', 'size')) return 'select';
+        if (present.hide_label && present.disabled) return 'fieldset';
+        if (present.label && present.disabled) return 'optgroup';
+        if (present.id && present.hidden) return 'datalist';
+        if (present.name && present.label && present.helper_text && present.order) return 'horizontal_group';
         return null;
     }
     function readValue(row, field) {

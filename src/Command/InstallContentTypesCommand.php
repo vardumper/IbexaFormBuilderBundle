@@ -302,6 +302,7 @@ final class InstallContentTypesCommand extends Command
                     'form_builder_action' => [
                         'type' => 'ibexa_string',
                         'label' => 'Action URL',
+                        'description' => 'Not used. The bundle handles submission itself: the rendered form always posts to the bundle\'s generated URL, and SubmissionHandler stores the submission and/or sends the notification email (see Submission Action). Leave empty.',
                         'validators' => ['StringLengthValidator' => ['maxStringLength' => 2048, 'minStringLength' => null]],
                     ],
                     'form_builder_enctype' => [
