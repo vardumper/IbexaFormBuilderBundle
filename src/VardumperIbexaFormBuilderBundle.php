@@ -6,7 +6,7 @@ namespace vardumper\IbexaFormBuilderBundle;
 
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 
-final class IbexaFormBuilderBundle extends Bundle
+final class VardumperIbexaFormBuilderBundle extends Bundle
 {
     public function getPath(): string
     {

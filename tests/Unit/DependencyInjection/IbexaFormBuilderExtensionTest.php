@@ -27,7 +27,7 @@ it('prepend() registers twig path for IbexaFormBuilderBundle', function () {
     $twigConfigs = $container->getExtensionConfig('twig');
     $paths = array_merge(...array_column($twigConfigs, 'paths'));
 
-    expect(in_array('IbexaFormBuilderBundle', array_values($paths), true))->toBeTrue();
+    expect(in_array('VardumperIbexaFormBuilderBundle', array_values($paths), true))->toBeTrue();
 });
 
 it('prepend() registers doctrine ORM attribute mapping for IbexaFormBuilder', function () {

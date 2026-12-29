@@ -4,7 +4,7 @@ ibexa:
             content_view:
                 full:
                     form_builder_horizontal_group:
-                        template: '@IbexaFormBuilderBundle/form/horizontal_group.html.twig'
+                        template: '@VardumperIbexaFormBuilderBundle/form/horizontal_group.html.twig'
                         match:
                             Identifier\ContentType: form_builder_horizontal_group
         admin_group:

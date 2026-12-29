@@ -56,7 +56,7 @@ final class SendNotificationEmailListener
             return;
         }
 
-        $html = $this->twig->render('@IbexaFormBuilderBundle/email/form_submission.html.twig', [
+        $html = $this->twig->render('@VardumperIbexaFormBuilderBundle/email/form_submission.html.twig', [
             'data' => $data,
             'formName' => $contentName,
             'submittedAt' => new DateTimeImmutable(),

@@ -24,7 +24,7 @@ use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
 use Twig\Environment;
-use vardumper\IbexaFormBuilderBundle\IbexaFormBuilderBundle;
+use vardumper\IbexaFormBuilderBundle\VardumperIbexaFormBuilderBundle;
 use vardumper\IbexaFormBuilderBundle\Twig\FormExtension;
 
 /**
@@ -57,7 +57,7 @@ function bootFormBuilderKernel(): \Symfony\Component\DependencyInjection\Contain
             return [
                 new FrameworkBundle(),
                 new TwigBundle(),
-                new IbexaFormBuilderBundle(),
+                new VardumperIbexaFormBuilderBundle(),
             ];
         }
 

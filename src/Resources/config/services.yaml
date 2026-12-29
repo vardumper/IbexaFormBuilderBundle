@@ -8,7 +8,7 @@ services:
         exclude:
             - '../../DependencyInjection/'
             - '../../Entity/'
-            - '../../IbexaFormBuilderBundle.php'
+            - '../../VardumperIbexaFormBuilderBundle.php'
 
     # fragment.handler is registered under LazyLoadingFragmentHandler (a FragmentHandler
     # subclass), so the parent type is not autowirable — reference it explicitly.

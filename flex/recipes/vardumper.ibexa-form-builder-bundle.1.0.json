@@ -3,7 +3,7 @@
         "vardumper/ibexa-form-builder-bundle": {
             "manifest": {
                 "bundles": {
-                    "vardumper\\IbexaFormBuilderBundle\\IbexaFormBuilderBundle": ["all"]
+                    "vardumper\\IbexaFormBuilderBundle\\VardumperIbexaFormBuilderBundle": ["all"]
                 },
                 "copy-from-package": {
                     "flex/recipe/config/": "%CONFIG_DIR%/",
