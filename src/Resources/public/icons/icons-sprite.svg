@@ -1,12 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="display:none">
-    <symbol id="form" viewBox="8 8 116 116">
-        <image href="/bundles/vardumperibexaformbuilder/icons/ong.png" x="0" y="0" width="132" height="132"/>
+    <symbol id="form" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="20" x="3" y="2" rx="2"/><path d="M7 7h10M7 11h10M7 15h6"/></g>
     </symbol>
-    <symbol id="input" viewBox="8 8 116 116">
-        <image href="/bundles/vardumperibexaformbuilder/icons/text-input.png" x="0" y="0" width="132" height="132"/>
+    <symbol id="input" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="20" height="10" x="2" y="7" rx="2"/><path d="M6 12h5M17 12v.01"/></g>
     </symbol>
-    <symbol id="textarea" viewBox="8 8 116 116">
-        <image href="/bundles/vardumperibexaformbuilder/icons/textarea.png" x="0" y="0" width="132" height="132"/>
+    <symbol id="textarea" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="20" height="18" x="2" y="3" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></g>
+    </symbol>
+    <symbol id="optgroup" viewBox="0 0 15 15">
+        <path fill="currentColor" d="M1.45 10.95a.5.5 0 0 1 .5.5v1.5h1.5a.5.5 0 1 1 0 1h-2a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 1 .5-.5m7.5 2a.5.5 0 1 1 0 1h-3a.5.5 0 0 1 0-1zm4.5-2a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-2a.5.5 0 1 1 0-1h1.499l.001-1.5a.5.5 0 0 1 .5-.5m-12-5.5a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 1 .5-.5m12 0a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 1 .5-.5m-10-4.5a.5.5 0 0 1 0 1h-1.5v1.5a.5.5 0 0 1-1 0v-2a.5.5 0 0 1 .5-.5zm9.999 0a.5.5 0 0 1 .501.5v2a.5.5 0 0 1-1 0v-1.5h-1.5a.5.5 0 1 1 0-1zm-4.5 0a.5.5 0 0 1 0 1H5.95a.5.5 0 0 1 0-1z"/>
+    </symbol>
+    <symbol id="fieldset" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+    </symbol>
+    <symbol id="button" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m10 16l4-4l-4-4m-7 4h11"/><path d="M3 8V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3"/></g>
+    </symbol>
+    <symbol id="datalist" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 20h-1a2 2 0 0 1-2-2a2 2 0 0 1-2 2H6m7-12h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7m-8 0H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1m1-4h1a2 2 0 0 1 2 2a2 2 0 0 1 2-2h1M9 6v12"/>
+    </symbol>
+    <symbol id="output" viewBox="0 0 20 20">
+        <path fill="currentColor" d="M18 3v2H2V3zm-6 4v2H2V7zm6 0v2h-4V7zM8 11v2H2v-2zm10 0v2h-8v-2zm-4 4v2H2v-2z"/>
+    </symbol>
+    <symbol id="progress" viewBox="0 0 20 20">
+        <path fill="currentColor" fill-rule="evenodd" d="M15.5 11h-11c-.275 0-.5.225-.5.5v1a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5m0-4h-11c-.275 0-.5.225-.5.5v1a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5m-5 8h-6c-.275 0-.5.225-.5.5v1a.5.5 0 0 0 .5.5h6a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5m5-12h-11c-.275 0-.5.225-.5.5v1a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5" clip-rule="evenodd"/>
+    </symbol>
+    <symbol id="meter" viewBox="0 0 48 48">
+        <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="4"><rect width="36" height="36" x="6" y="6" rx="3"/><path stroke-linecap="round" d="M16 19v-3h16v3M22 34h4m-2-16v16"/></g>
     </symbol>
     <symbol id="select" viewBox="8 8 116 116">
         <image href="/bundles/vardumperibexaformbuilder/icons/select.png" x="0" y="0" width="132" height="132"/>
@@ -14,14 +35,8 @@
     <symbol id="option" viewBox="8 8 116 116">
         <image href="/bundles/vardumperibexaformbuilder/icons/select.png" x="0" y="0" width="132" height="132"/>
     </symbol>
-    <symbol id="fieldset" viewBox="8 8 116 116">
-        <image href="/bundles/vardumperibexaformbuilder/icons/checkbox-group.png" x="0" y="0" width="132" height="132"/>
-    </symbol>
     <symbol id="horizontal-group" viewBox="0 0 24 24" fill="none">
         <path d="M12 3V21M7.8 3H16.2C17.8802 3 18.7202 3 19.362 3.32698C19.9265 3.6146 20.3854 4.07354 20.673 4.63803C21 5.27976 21 6.11984 21 7.8V16.2C21 17.8802 21 18.7202 20.673 19.362C20.3854 19.9265 19.9265 20.3854 19.362 20.673C18.7202 21 17.8802 21 16.2 21H7.8C6.11984 21 5.27976 21 4.63803 20.673C4.07354 20.3854 3.6146 19.9265 3.32698 19.362C3 18.7202 3 17.8802 3 16.2V7.8C3 6.11984 3 5.27976 3.32698 4.63803C3.6146 4.07354 4.07354 3.6146 4.63803 3.32698C5.27976 3 6.11984 3 7.8 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol>
-    <symbol id="button" viewBox="8 8 116 116">
-        <image href="/bundles/vardumperibexaformbuilder/icons/button.png" x="0" y="0" width="132" height="132"/>
     </symbol>
     <symbol id="choice" viewBox="8 8 116 116">
         <image href="/bundles/vardumperibexaformbuilder/icons/checkbox-group.png" x="0" y="0" width="132" height="132"/>
