@@ -2,16 +2,23 @@
 
 declare(strict_types=1);
 
+use Ibexa\Contracts\Core\FieldType\Value;
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
 use Ibexa\Contracts\Core\Repository\LocationService;
+use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Contracts\Core\Repository\Values\Content\Field;
+use Ibexa\Contracts\Core\Repository\Values\Content\Location;
+use Ibexa\Contracts\Core\Repository\Values\Content\LocationList;
+use Ibexa\Contracts\Core\Repository\Values\Content\Thumbnail;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
+use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinitionCollection;
+use Ibexa\Core\FieldType\Checkbox\Value as CheckboxValue;
 use Ibexa\Core\FieldType\Selection\Value as SelectionValue;
 use Ibexa\Core\FieldType\TextLine\Value as TextLineValue;
 use Ibexa\Core\Repository\ContentService;
-use Ibexa\Core\Repository\Values\Content\Content;
+use Ibexa\Core\Repository\Values\Content\Content as RealContent;
 use Ibexa\Core\Repository\Values\Content\VersionInfo;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -49,7 +56,7 @@ function makeFormBuilderMock(): FormBuilderInterface
 }
 
 /** @param Field[] $fields */
-function makeRealContent(array $fields, string $contentTypeIdentifier): Content
+function makeRealContent(array $fields, string $contentTypeIdentifier): RealContent
 {
     $contentType = testMock(ContentType::class);
     $contentType->method('getIdentifier')->willReturn($contentTypeIdentifier);
@@ -71,7 +78,7 @@ function makeRealContent(array $fields, string $contentTypeIdentifier): Content
         'isHidden' => false,
     ]);
 
-    return new Content([
+    return new RealContent([
         'versionInfo' => new VersionInfo(['contentInfo' => $contentInfo]),
         'contentType' => $contentType,
         'internalFields' => $fields,
@@ -431,6 +438,148 @@ it('only emits roles from the per-type allowlist', function (): void {
         ->and($method->invoke(makeContentFormFactory(), 'form_builder_datalist', 'group'))->toBeFalse()
         ->and($method->invoke(makeContentFormFactory(), 'form_builder_form', 'search'))->toBeTrue();
 });
+
+function makeTestContentType(string $identifier, array $fieldDefinitions): ContentType
+{
+    return new class($identifier, $fieldDefinitions) extends ContentType {
+        public function __construct(
+            private string $testIdentifier,
+            private array $testFieldDefinitions,
+        ) {
+            parent::__construct(['identifier' => $this->testIdentifier]);
+        }
+
+        public function getFieldDefinition(string $fieldDefinitionIdentifier): ?FieldDefinition
+        {
+            return $this->testFieldDefinitions[$fieldDefinitionIdentifier] ?? null;
+        }
+
+        public function getContentTypeGroups(): array
+        {
+            return [];
+        }
+
+        public function getFieldDefinitions(): FieldDefinitionCollection
+        {
+            throw new \LogicException('Not implemented in test double.');
+        }
+
+        public function getNames(): array
+        {
+            return [];
+        }
+
+        public function getName(?string $languageCode = null): ?string
+        {
+            return null;
+        }
+
+        public function getDescriptions(): array
+        {
+            return [];
+        }
+
+        public function getDescription($languageCode = null): ?string
+        {
+            return null;
+        }
+    };
+}
+
+function makeTestContent(
+    ContentType $contentType,
+    ContentInfo $contentInfo,
+    array $fields,
+    array $fieldValues,
+): Content {
+    return new class($contentType, $contentInfo, $fields, $fieldValues) extends Content {
+        public function __construct(
+            private ContentType $testContentType,
+            private ContentInfo $testContentInfo,
+            private array $testFields,
+            private array $testFieldValues,
+        ) {
+            parent::__construct([]);
+        }
+
+        public function __get($property): mixed
+        {
+            return match ($property) {
+                'id' => $this->testContentInfo->id,
+                'contentType' => $this->testContentType,
+                'contentInfo' => $this->testContentInfo,
+                default => parent::__get($property),
+            };
+        }
+
+        /** The contract declares no contentType/contentInfo properties, so the inherited
+         * __isset (property_exists) would make "… ?? null" short-circuit before __get. */
+        public function __isset($property): bool
+        {
+            return \in_array($property, ['id', 'contentType', 'contentInfo'], true) || parent::__isset($property);
+        }
+
+        public function getContentType(): ContentType
+        {
+            return $this->testContentType;
+        }
+
+        public function getFieldValue(string $fieldDefIdentifier, ?string $languageCode = null): ?Value
+        {
+            return $this->testFieldValues[$fieldDefIdentifier] ?? null;
+        }
+
+        public function getFields(): iterable
+        {
+            return $this->testFields;
+        }
+
+        public function getFieldsByLanguage(?string $languageCode = null): iterable
+        {
+            return [];
+        }
+
+        public function getField(string $fieldDefIdentifier, ?string $languageCode = null): ?Field
+        {
+            return null;
+        }
+
+        public function getVersionInfo(): VersionInfo
+        {
+            throw new \LogicException('Not implemented in test double.');
+        }
+
+        public function getThumbnail(): ?Thumbnail
+        {
+            return null;
+        }
+
+        public function getDefaultLanguageCode(): string
+        {
+            return 'eng-GB';
+        }
+    };
+}
+
+function makeTestLocation(Content $content): Location
+{
+    return new class($content) extends Location {
+        public function __construct(Content $content)
+        {
+            parent::__construct(['content' => $content]);
+        }
+
+        public function getContentInfo(): ContentInfo
+        {
+            throw new \LogicException('Not implemented in test double.');
+        }
+
+        public function getParentLocation(): ?Location
+        {
+            return null;
+        }
+    };
+}
 
 it('buildChoicesFromChildren propagates optgroup disabled and option ARIA attributes', function (): void {
     $groupedOption = makeTestContent(
