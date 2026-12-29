@@ -177,7 +177,24 @@ final class InstallContentTypesCommand extends Command
                 fn (string $fieldId) => $contentType->getFieldDefinition($fieldId) === null,
             );
 
-            if (empty($missing)) {
+            // Sync bundle-managed labels/descriptions on existing field
+            // definitions too, so helptext added in code reaches installs
+            // that already have the field (e.g. form_builder_action).
+            $stale = [];
+            foreach ($fields as $fieldId => $field) {
+                $existing = $contentType->getFieldDefinition($fieldId);
+                if ($existing === null) {
+                    continue;
+                }
+                $wantedName = $field['label'] ?? null;
+                $wantedDescription = $field['description'] ?? '';
+                if (($wantedName !== null && $existing->getName(self::LANGUAGE) !== $wantedName)
+                    || ($existing->getDescription(self::LANGUAGE) ?? '') !== $wantedDescription) {
+                    $stale[$fieldId] = $field;
+                }
+            }
+
+            if (empty($missing) && empty($stale)) {
                 $io->writeln(\sprintf('  ✓ Content type <info>%s</info> already has all field definitions — nothing to patch.', $identifier));
 
                 return;
@@ -185,6 +202,19 @@ final class InstallContentTypesCommand extends Command
 
             $draft = $this->contentTypeService->createContentTypeDraft($contentType);
             $position = \count(\iterator_to_array($contentType->getFieldDefinitions())) + 1;
+
+            foreach ($stale as $fieldIdentifier => $field) {
+                $updateStruct = $this->contentTypeService->newFieldDefinitionUpdateStruct();
+                if (isset($field['label'])) {
+                    $updateStruct->names = [self::LANGUAGE => $field['label']];
+                }
+                $updateStruct->descriptions = [self::LANGUAGE => $field['description'] ?? ''];
+                $this->contentTypeService->updateFieldDefinition(
+                    $draft,
+                    $contentType->getFieldDefinition($fieldIdentifier),
+                    $updateStruct,
+                );
+            }
 
             foreach ($missing as $fieldIdentifier) {
                 $field = $fields[$fieldIdentifier];
