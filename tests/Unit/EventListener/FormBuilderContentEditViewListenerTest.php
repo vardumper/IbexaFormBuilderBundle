@@ -36,7 +36,7 @@ it('swaps the edit template for form_builder_* content types', function (): void
 
     (new FormBuilderContentEditViewListener())->onPreContentView(new PreContentViewEvent($view));
 
-    expect($view->getTemplateIdentifier())->toBe(FormBuilderContentEditViewListener::TEMPLATE);
+    expect($view->getTemplateIdentifier())->toBe(FormBuilderContentEditViewListener::EDIT_TEMPLATE);
 });
 
 it('swaps the template for form_builder_* content types on the create view', function (): void {
@@ -44,12 +44,12 @@ it('swaps the template for form_builder_* content types on the create view', fun
     $contentType->method('getIdentifier')->willReturn('form_builder_input');
 
     $view = new ContentCreateView();
-    $view->setTemplateIdentifier('@ibexadesign/content/widget/content_edit.html.twig');
+    $view->setTemplateIdentifier('@ibexadesign/content/create/create.html.twig');
     $view->setContentType($contentType);
 
     (new FormBuilderContentEditViewListener())->onPreContentView(new PreContentViewEvent($view));
 
-    expect($view->getTemplateIdentifier())->toBe(FormBuilderContentEditViewListener::TEMPLATE);
+    expect($view->getTemplateIdentifier())->toBe(FormBuilderContentEditViewListener::CREATE_TEMPLATE);
 });
 
 it('leaves other content types on the stock template', function (): void {
