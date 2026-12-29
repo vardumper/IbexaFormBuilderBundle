@@ -244,6 +244,8 @@
         });
     }
     function groupRows(form) {
+        var existing = form.querySelector('.fb-editor-layout');
+        if (existing) existing.remove();
         var rows = Array.prototype.slice.call(form.querySelectorAll('.ibexa-field-edit.ibexa-form-field'));
         var fieldNames = rows.map(function (row) {
             return fieldFromName((row.querySelector('input, select, textarea') || {}).name);
@@ -292,9 +294,25 @@
         form.addEventListener('change', function () { applyConditionalsAndSuppression(rows, type); });
     }
     function init() {
-        document.querySelectorAll('form').forEach(function (form) {
-            if (form.querySelector('[name*="[form_builder_"]')) groupRows(form);
-        });
+        var lastRowCount = -1;
+        var timer = null;
+        var regroup = function () {
+            var rows = document.querySelectorAll('.ibexa-field-edit.ibexa-form-field');
+            if (rows.length === lastRowCount) return;
+            lastRowCount = rows.length;
+            document.querySelectorAll('form').forEach(function (form) {
+                if (form.querySelector('[name*="[form_builder_"]')) groupRows(form);
+            });
+        };
+        regroup();
+        // Ibexa hydrates most field widgets via JS after DOMContentLoaded,
+        // so re-group whenever new field rows appear.
+        if (typeof MutationObserver !== 'undefined') {
+            new MutationObserver(function () {
+                clearTimeout(timer);
+                timer = setTimeout(regroup, 300);
+            }).observe(document.body, { childList: true, subtree: true });
+        }
     }
 
     var api = {
