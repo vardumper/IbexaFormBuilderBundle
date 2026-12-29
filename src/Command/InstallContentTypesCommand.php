@@ -498,40 +498,6 @@ final class InstallContentTypesCommand extends Command
                         'required' => true,
                         'validators' => ['StringLengthValidator' => ['maxStringLength' => 255, 'minStringLength' => 1]],
                     ],
-                    'form_builder_label' => [
-                        'type' => 'ibexa_string',
-                        'label' => 'Label',
-                        'validators' => ['StringLengthValidator' => ['maxStringLength' => 255, 'minStringLength' => null]],
-                    ],
-                    'form_builder_helper_text' => [
-                        'type' => 'ibexa_string',
-                        'label' => 'Helper Text',
-                        'validators' => ['StringLengthValidator' => ['maxStringLength' => 1024, 'minStringLength' => null]],
-                    ],
-                    'form_builder_order' => [
-                        'type' => 'ibexa_integer',
-                        'label' => 'Order',
-                        'searchable' => false,
-                    ],
-                    'form_builder_hide_label' => [
-                        'type' => 'ibexa_boolean',
-                        'label' => 'Hide Label',
-                        'searchable' => false,
-                    ],
-                    'form_builder_label_wrap' => [
-                        'type' => 'ibexa_boolean',
-                        'label' => 'Input inside label',
-                        'description' => 'When enabled, the label element wraps the input (implicit association). When disabled, a separate <label for="..."> is used.',
-                        'defaultValue' => true,
-                        'searchable' => false,
-                    ],
-                    'form_builder_label_after' => [
-                        'type' => 'ibexa_boolean',
-                        'label' => 'Label text after field',
-                        'description' => 'When enabled, the label text is rendered after the input element. Useful for checkboxes and radios.',
-                        'defaultValue' => false,
-                        'searchable' => false,
-                    ],
                     'form_builder_type' => [
                         'type' => 'ibexa_selection',
                         'label' => 'Input Type',
@@ -564,16 +530,50 @@ final class InstallContentTypesCommand extends Command
                             'isMultiple' => false,
                         ],
                     ],
-                    'form_builder_value' => [
+                    'form_builder_label' => [
                         'type' => 'ibexa_string',
-                        'label' => 'Default Value',
-                        'description' => 'The value associated with the input (value attribute).',
+                        'label' => 'Label',
                         'validators' => ['StringLengthValidator' => ['maxStringLength' => 255, 'minStringLength' => null]],
                     ],
                     'form_builder_placeholder' => [
                         'type' => 'ibexa_string',
                         'label' => 'Placeholder',
                         'description' => 'Specifies a short hint that describes the expected value of the input field.',
+                        'validators' => ['StringLengthValidator' => ['maxStringLength' => 255, 'minStringLength' => null]],
+                    ],
+                    'form_builder_helper_text' => [
+                        'type' => 'ibexa_string',
+                        'label' => 'Helper Text',
+                        'validators' => ['StringLengthValidator' => ['maxStringLength' => 1024, 'minStringLength' => null]],
+                    ],
+                    'form_builder_order' => [
+                        'type' => 'ibexa_integer',
+                        'label' => 'Order',
+                        'searchable' => false,
+                    ],
+                    'form_builder_hide_label' => [
+                        'type' => 'ibexa_boolean',
+                        'label' => 'Hide Label',
+                        'searchable' => false,
+                    ],
+                    'form_builder_label_wrap' => [
+                        'type' => 'ibexa_boolean',
+                        'label' => 'Input inside label',
+                        'description' => 'When enabled, the label element wraps the input (implicit association). When disabled, a separate <label for="..."> is used.',
+                        'defaultValue' => true,
+                        'searchable' => false,
+                    ],
+                    'form_builder_label_after' => [
+                        'type' => 'ibexa_boolean',
+                        'label' => 'Label text after field',
+                        'description' => 'When enabled, the label text is rendered after the input element. Useful for checkboxes and radios.',
+                        'defaultValue' => false,
+                        'searchable' => false,
+                    ],
+                    'form_builder_value' => [
+                        'type' => 'ibexa_string',
+                        'label' => 'Default Value',
+                        'description' => 'The value associated with the input (value attribute).',
                         'validators' => ['StringLengthValidator' => ['maxStringLength' => 255, 'minStringLength' => null]],
                     ],
                     'form_builder_pattern' => [
