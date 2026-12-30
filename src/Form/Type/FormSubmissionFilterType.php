@@ -35,7 +35,7 @@ final class FormSubmissionFilterType extends AbstractType
                 'widget' => 'single_text',
                 'attr' => ['class' => 'ibexa-form-control fb-filter__input', 'data-fb-filter-field' => 'dateTo'],
             ])
-            ->add('filter', SubmitType::class, ['label' => 'Filter', 'attr' => ['class' => 'fb-filter__submit']]);
+            ->add('filter', SubmitType::class, ['label' => 'Filter', 'attr' => ['class' => 'ids-btn ids-btn--primary ids-btn--medium fb-filter__submit']]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
