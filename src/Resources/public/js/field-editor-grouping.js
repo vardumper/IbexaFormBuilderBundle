@@ -422,18 +422,21 @@
     function groupRows(form) {
         // Collect rows first: removing an existing wrapper detaches them.
         var rows = Array.prototype.slice.call(form.querySelectorAll('.ibexa-field-edit.ibexa-form-field'));
+        if (!rows.length) return;
         var existing = form.querySelector('.fb-editor-layout');
+        // Capture the anchor BEFORE removing the existing wrapper: after
+        // removal the rows are still children of the detached wrapper, so
+        // rows[0].parentNode would be the wrapper itself and
+        // insertBefore(wrapper, rows[0].nextSibling) throws NotFoundError,
+        // leaving every row detached from the document.
+        var anchorParent = existing ? existing.parentNode : rows[0].parentNode;
+        var anchorNext = existing ? existing.nextSibling : rows[0].nextSibling;
         if (existing) existing.remove();
         var fieldNames = rows.map(function (row) {
             return fieldFromRow(row);
         }).filter(Boolean);
         var type = detectType(fieldNames);
         if (!type) return;
-        // Capture the anchor before moving rows into the wrapper below:
-        // afterwards `rows[0]` is inside `wrapper`, and inserting the
-        // wrapper into its own descendant throws HierarchyRequestError.
-        var anchorParent = rows[0].parentNode;
-        var anchorNext = rows[0].nextSibling;
         var bySection = {};
         rows.forEach(function (row) {
             var f = fieldFromRow(row);
@@ -478,7 +481,11 @@
             }
         });
         wrapper.appendChild(main); wrapper.appendChild(sidebar);
-        anchorParent.insertBefore(wrapper, anchorNext);
+        if (!anchorParent || (anchorNext && anchorNext.parentNode !== anchorParent)) {
+            form.appendChild(wrapper);
+        } else {
+            anchorParent.insertBefore(wrapper, anchorNext);
+        }
         rows.forEach(function (row) {
             var f = fieldFromRow(row);
             if (f === 'role') filterRoleOptions(row, type);
