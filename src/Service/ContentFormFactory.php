@@ -432,8 +432,10 @@ class ContentFormFactory
                 'label_after' => $fieldValue && ($options['row_attr']['data-label-after'] = true),
                 'placeholder' => !empty($fieldValue) && ($options['attr']['placeholder'] = $fieldValue),
                 'type' => !empty($fieldValue) && ($options['attr']['type'] = $fieldValue),
-                'value' => !empty($fieldValue) && ($options['data'] = $fieldValue),
-                'default_value' => !empty($fieldValue) && ($options['data'] = $fieldValue),
+                /** Submit/Button types accept no `data` option; their value
+                 *  becomes the label via the fallback below instead. */
+                'value' => !$isButtonType && !empty($fieldValue) && ($options['data'] = $fieldValue),
+                'default_value' => !$isButtonType && !empty($fieldValue) && ($options['data'] = $fieldValue),
                 'required' => ($typeClass !== FormType\SubmitType::class && $typeClass !== FormType\ButtonType::class) && ($options['required'] = (bool) $fieldValue),
                 'disabled' => $options['disabled'] = (bool) $fieldValue,
                 'readonly' => $fieldValue && ($options['attr']['readonly'] = 'readonly'),
