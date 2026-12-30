@@ -235,8 +235,8 @@ where `{identifier}` is a numeric content/location ID or a form name.
 
 `render()` renders the form as an **inline**
 subrequest: the form is part of the page response, so the cache headers
-the controller sets are discarded and the form is cached (or not) with
-the page. `render_esi()` renders it as a separate ESI fragment, so those
+the controller sets are discarded, so the form inherits the page's
+caching behaviour. `render_esi()` renders it as a separate ESI fragment, so those
 headers take effect on their own: `s-maxage=3600`, `must-revalidate`,
 and `Last-Modified` taken from the form's modification date — an
 unchanged form returns `304 Not Modified` and a changed form is
