@@ -88,7 +88,7 @@ bin/console doctrine:migrations:migrate
 ### 3. Install the content types
 
 ```bash
-bin/console ibexa:form-builder:install-content-types
+bin/console vardumper:form-builder:install-content-types
 ```
 
 ### 4. Create the Forms container (only without Ibexa's own Form Builder)
@@ -179,7 +179,7 @@ bin/console doctrine:migrations:migrate
 ### Install the content types
 
 ```bash
-bin/console ibexa:form-builder:install-content-types
+bin/console vardumper:form-builder:install-content-types
 ```
 
 ### Create the Forms container (only without Ibexa's own Form Builder)
@@ -204,8 +204,8 @@ default to `''` and `55` respectively.
 
 | Command | Description |
 |---|---|
-| `ibexa:form-builder:install-content-types` | Creates or updates the content types required by the bundle (`form`, `input`, `textarea`, `select`, `option`, `optgroup`, `fieldset`, `horizontal_group`, `button`, `datalist`, `output`, `progress`, `meter`) — all installed as `form_builder_*` |
-| `ibexa:form-builder:sync-order` | Retroactively syncs the `form_builder_order` field value → location priority so the admin sub-item list reflects the intended field order |
+| `vardumper:form-builder:install-content-types` | Creates or updates the content types required by the bundle (`form`, `input`, `textarea`, `select`, `option`, `optgroup`, `fieldset`, `horizontal_group`, `button`, `datalist`, `output`, `progress`, `meter`) — all installed as `form_builder_*` |
+| `vardumper:form-builder:sync-order` | Retroactively syncs the `form_builder_order` field value → location priority so the admin sub-item list reflects the intended field order |
 | `vardumper:form-builder:create-forms-container` | Creates a "Forms" container under the content tree root (only needed without Ibexa's own Form Builder, for the main-menu "Forms" item) |
 
 ## Rendering a Form

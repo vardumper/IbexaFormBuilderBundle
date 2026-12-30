@@ -21,7 +21,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
-    name: 'ibexa:form-builder:sync-order',
+    name: 'vardumper:form-builder:sync-order',
     description: 'Retroactively syncs form_builder_order field → location priority, and sets container locations to sort by priority.',
 )]
 final class SyncOrderCommand extends Command

@@ -18,7 +18,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
-    name: 'ibexa:form-builder:install-content-types',
+    name: 'vardumper:form-builder:install-content-types',
     description: 'Programmatically creates or updates the content types required by IbexaFormBuilderBundle (form, input, textarea, select, option, fieldset, button).',
 )]
 final class InstallContentTypesCommand extends Command

@@ -16,7 +16,7 @@ it('has the correct console command name', function (): void {
         testMock(Repository::class),
     );
 
-    expect($command->getName())->toBe('ibexa:form-builder:install-content-types');
+    expect($command->getName())->toBe('vardumper:form-builder:install-content-types');
 });
 
 it('patches all content types that already exist when overwrite is not requested', function (): void {

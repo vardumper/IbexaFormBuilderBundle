@@ -44,7 +44,7 @@ function makeSyncCommand(
 }
 
 it('has the correct console command name', function (): void {
-    expect(makeSyncCommand()->getName())->toBe('ibexa:form-builder:sync-order');
+    expect(makeSyncCommand()->getName())->toBe('vardumper:form-builder:sync-order');
 });
 
 it('exits with success when no locations are found', function (): void {
