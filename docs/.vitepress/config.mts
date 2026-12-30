@@ -46,6 +46,7 @@ export default defineConfig({
         items: [
           { text: 'Horizontal groups', link: '/horizontal-group' },
           { text: 'Server-side validation', link: '/server-side-validation' },
+          { text: 'Symfony UX compatibility', link: '/symfony-ux' },
         ],
       },
     ],

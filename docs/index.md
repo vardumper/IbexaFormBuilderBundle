@@ -5,7 +5,7 @@ layout: home
 hero:
   name: "IbexaFormBuilderBundle"
   text: "Forms managed as Ibexa content"
-  tagline: '<a href="https://packagist.org/packages/vardumper/ibexa-form-builder-bundle" rel="nofollow"><img src="https://img.shields.io/packagist/dt/vardumper/ibexa-form-builder-bundle" alt="Total Downloads" style="display:inline;" /></a>&nbsp;<img src="https://img.shields.io/badge/license-mit-red" alt="License" style="display:inline;" />&nbsp;<img src="https://raw.githubusercontent.com/vardumper/IbexaFormBuilderBundle/refs/heads/main/coverage.svg" alt="Code Coverage" style="display:inline;" /><br />Standalone Ibexa DXP bundle for rendering frontend-facing forms managed as Ibexa content. Forms are modelled as a content type tree — each field is a separate content item nested under a form. Submissions are stored in a database table and/or delivered via email.'
+  tagline: '<img src="/IbexaFormBuilderBundle/badges/cohesivo-6.svg" alt="Cohesivo 6.x" style="display:inline;" />&nbsp;<img src="/IbexaFormBuilderBundle/badges/ibexa-5.svg" alt="Ibexa 5.x" style="display:inline;" /><br />Standalone Ibexa DXP bundle for rendering frontend-facing forms managed as Ibexa content. Forms are modelled as a content type tree — each field is a separate content item nested under a form. Submissions are stored in a database table and/or delivered via email.'
   actions:
     - theme: brand
       text: Introduction

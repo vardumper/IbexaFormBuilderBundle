@@ -152,8 +152,45 @@ it('renderForm calls submission handler when form is valid and event is not canc
     $request = Request::create('/form/1', 'POST', ['field' => 'value']);
     $response = $controller->renderForm($request, '1', null, null, null);
 
-    expect($response->getStatusCode())->toBe(302)
+    expect($response->getStatusCode())->toBe(303)
         ->and($handleCalled)->toBeTrue();
+});
+
+it('renderForm returns 422 for an invalid submitted form (Turbo Drive)', function (): void {
+    $modDate = new DateTimeImmutable('2024-01-01 12:00:00');
+
+    $mockForm = testMock(FormInterface::class);
+    $mockForm->method('handleRequest')->willReturnSelf();
+    $mockForm->method('isSubmitted')->willReturn(true);
+    $mockForm->method('isValid')->willReturn(false);
+    $mockForm->method('createView')->willReturn(new \Symfony\Component\Form\FormView());
+
+    $factory = testMock(ContentFormFactory::class);
+    $factory->method('getFormStructure')->willReturn([
+        'formName' => 'test',
+        'method' => 'POST',
+        'modificationDate' => $modDate,
+        'fields' => [],
+    ]);
+    $factory->method('createForm')->willReturn($mockForm);
+
+    $dispatcher = testMock(EventDispatcherInterface::class);
+    $dispatcher->method('dispatch')->willReturnArgument(0);
+
+    $handleCalled = false;
+    $handler = testMock(SubmissionHandler::class);
+    $handler->method('handle')->willReturnCallback(function () use (&$handleCalled): void {
+        $handleCalled = true;
+    });
+
+    $controller = makeFormController(factory: $factory, dispatcher: $dispatcher, handler: $handler);
+    $controller->setContainer(makeFormContainer());
+
+    $request = Request::create('/form/1', 'POST', ['field' => 'value']);
+    $response = $controller->renderForm($request, '1', null, null, null);
+
+    expect($response->getStatusCode())->toBe(422)
+        ->and($handleCalled)->toBeFalse();
 });
 
 it('renderForm does not call submission handler when pre-validation event is cancelled', function (): void {

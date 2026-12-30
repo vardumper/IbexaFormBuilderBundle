@@ -156,14 +156,17 @@ final class FormController extends AbstractController
                 $this->submissionHandler->handle($contentId, $request->request->all(), $request->getClientIp(), $request->getRequestUri());
                 $this->addFlash('success', 'Your submission has been received. Thank you!');
 
-                return $this->redirectToRoute('render_form', ['identifier' => $identifier ?? (string) $contentId]);
+                // 303 (not 302): Turbo Drive expects it after a form POST.
+                return $this->redirectToRoute('render_form', ['identifier' => $identifier ?? (string) $contentId], Response::HTTP_SEE_OTHER);
             }
         }
 
-        $response = new Response($this->renderView('@VardumperIbexaFormBuilderBundle/form/form.html.twig', [
-            'form' => $form->createView(),
+        // render() (not renderView()) so an invalid submitted form gets a
+        // 422 status code, which Turbo Drive needs to re-render with errors.
+        $response = $this->render('@VardumperIbexaFormBuilderBundle/form/form.html.twig', [
+            'form' => $form,
             'contentId' => $contentId,
-        ]));
+        ]);
 
         if ($request->isMethod('GET')) {
             $response->setSharedMaxAge(3600);

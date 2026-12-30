@@ -1,0 +1,22 @@
+/* Home hero: the default theme caps .name/.text at max-width 576px,
+   which wraps "IbexaFormBuilderBundle" at 48–56px. Let the spans
+   size to their content instead. */
+.VPHero .heading .name,
+.VPHero .heading .text {
+  max-width: none;
+}
+
+/* Align the hero's .main left edge with the header's .title: the nav
+   container is max-width calc(var(--vp-layout-max-width) - 64px) with
+   32px side padding, while the hero container is capped at 1152px
+   with 64px padding. Match both. */
+@media (min-width: 768px) {
+  .VPHero {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .VPHero .container {
+    max-width: calc(var(--vp-layout-max-width) - 64px);
+  }
+}
