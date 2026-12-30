@@ -20,7 +20,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use vardumper\IbexaFormBuilderBundle\Form\Type\FormSubmissionFilterType;
 use vardumper\IbexaFormBuilderBundle\Repository\FormSubmissionRepository;
 
-#[Route('/admin/form-submissions', name: 'ibexa_form_builder.')]
+#[Route('/form-submissions', name: 'ibexa_form_builder.')]
 final class FormSubmissionsController extends Controller
 {
     private const PER_PAGE = 25;
