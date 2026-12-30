@@ -46,15 +46,13 @@
                         <th class="ibexa-table__header-cell">
                             <span class="ibexa-table__header-cell-text-wrapper">#</span>
                         </th>
-                        <th class="ibexa-table__header-cell">
-                            <span class="ibexa-table__header-cell-text-wrapper">Form Name</span>
+                        {% for field, label in {form: 'Form Name', submittedAt: 'Submitted At', ipAddress: 'IP Address'} %}
+                        <th class="ibexa-table__header-cell fb-sortable" {% if sort == field %}aria-sort="{{ direction == 'asc' ? 'ascending' : 'descending' }}"{% endif %}>
+                            <a href="{{ path('ibexa_form_builder.submissions_list', filterQuery|merge(sortQuery)|merge({sort: field, direction: sort == field and direction == 'asc' ? 'desc' : (field == 'form' ? 'asc' : 'desc'), page: 1})) }}" class="fb-sort-link">
+                                <span class="ibexa-table__header-cell-text-wrapper">{{ label }}{% if sort == field %} {{ direction == 'asc' ? '▲' : '▼' }}{% endif %}</span>
+                            </a>
                         </th>
-                        <th class="ibexa-table__header-cell">
-                            <span class="ibexa-table__header-cell-text-wrapper">Submitted At</span>
-                        </th>
-                        <th class="ibexa-table__header-cell">
-                            <span class="ibexa-table__header-cell-text-wrapper">IP Address</span>
-                        </th>
+                        {% endfor %}
                         <th class="ibexa-table__header-cell">
                             <span class="ibexa-table__header-cell-text-wrapper">Submitted Data</span>
                         </th>
@@ -107,7 +105,7 @@
                 <ul class="pagination">
                     {% if submissions.hasPreviousPage %}
                         <li class="page-item">
-                            <a class="page-link" href="{{ path('ibexa_form_builder.submissions_list', filterQuery|merge({'page': submissions.previousPage})) }}">‹</a>
+                            <a class="page-link" href="{{ path('ibexa_form_builder.submissions_list', filterQuery|merge(sortQuery)|merge({'page': submissions.previousPage})) }}">‹</a>
                         </li>
                     {% endif %}
                     <li class="page-item disabled">
@@ -115,7 +113,7 @@
                     </li>
                     {% if submissions.hasNextPage %}
                         <li class="page-item">
-                            <a class="page-link" href="{{ path('ibexa_form_builder.submissions_list', filterQuery|merge({'page': submissions.nextPage})) }}">›</a>
+                            <a class="page-link" href="{{ path('ibexa_form_builder.submissions_list', filterQuery|merge(sortQuery)|merge({'page': submissions.nextPage})) }}">›</a>
                         </li>
                     {% endif %}
                 </ul>

@@ -11,7 +11,7 @@ use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\SearchService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion;
-use Pagerfanta\Doctrine\ORM\QueryAdapter;
+use Pagerfanta\Adapter\ArrayAdapter;
 use Pagerfanta\Pagerfanta;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -67,24 +67,39 @@ final class FormSubmissionsController extends Controller
             }
         }
 
-        $query = $this->repository->findPaginatedQuery($contentId, $dateFrom, $dateTo);
-        $pagerfanta = new Pagerfanta(new QueryAdapter($query));
+        $sort = (string) $request->query->get('sort', 'submittedAt');
+        if (!\in_array($sort, ['form', 'submittedAt', 'ipAddress'], true)) {
+            $sort = 'submittedAt';
+        }
+        $direction = \strtolower((string) $request->query->get('direction', 'desc')) === 'asc' ? 'asc' : 'desc';
+
+        $submissions = $this->repository->findFiltered($contentId, $dateFrom, $dateTo);
+        $names = $this->formNamesFor($submissions);
+        self::sortSubmissions($submissions, $sort, $direction, $names);
+
+        $pagerfanta = new Pagerfanta(new ArrayAdapter($submissions));
         $pagerfanta->setMaxPerPage(self::PER_PAGE);
         $pagerfanta->setCurrentPage(\max(1, (int) $request->query->get('page', 1)));
+
+        $sortQuery = ['sort' => $sort, 'direction' => $direction];
 
         return $this->render('@VardumperIbexaFormBuilderBundle/admin/form_submissions/list.html.twig', [
             'submissions' => $pagerfanta,
             'filterForm' => $filterForm->createView(),
-            'formNames' => $this->formNames($pagerfanta),
+            'formNames' => $names,
             'filterQuery' => $filterQuery,
+            'sort' => $sort,
+            'direction' => $direction,
+            'sortQuery' => $sortQuery,
         ]);
     }
 
-    /** @return array<int, string> content ID => form name for the listed page */
-    private function formNames(Pagerfanta $pagerfanta): array
+    /** @param list<\vardumper\IbexaFormBuilderBundle\Entity\FormSubmission> $submissions
+     *  @return array<int, string> content ID => form name */
+    private function formNamesFor(array $submissions): array
     {
         $names = [];
-        foreach ($pagerfanta->getCurrentPageResults() as $submission) {
+        foreach ($submissions as $submission) {
             $id = $submission->getContentId();
             if (!\array_key_exists($id, $names)) {
                 try {
@@ -96,6 +111,21 @@ final class FormSubmissionsController extends Controller
         }
 
         return $names;
+    }
+
+    /** @param array<int, string> $names */
+    private static function sortSubmissions(array &$submissions, string $sort, string $direction, array $names): void
+    {
+        $multiplier = $direction === 'asc' ? 1 : -1;
+        \usort($submissions, static function ($a, $b) use ($sort, $multiplier, $names): int {
+            $result = match ($sort) {
+                'form' => \strcasecmp($names[$a->getContentId()] ?? '', $names[$b->getContentId()] ?? ''),
+                'ipAddress' => \strcmp($a->getIpAddress() ?? '', $b->getIpAddress() ?? ''),
+                default => $a->getSubmittedAt() <=> $b->getSubmittedAt(),
+            };
+
+            return $result !== 0 ? $result * $multiplier : $b->getId() <=> $a->getId();
+        });
     }
 
     #[Route('/{id}', name: 'submission_view', methods: ['GET'], requirements: ['id' => '\d+'])]
