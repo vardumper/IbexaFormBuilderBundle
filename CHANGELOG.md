@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.7.1] - 2026-12-30
 
 ### Added
 
@@ -19,6 +19,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (default `true`): set it to `false` to stop rendering forms on their
   front-end content URL and only embed them via `render_form()` or the
   Page Builder block.
+
+### Changed
+
+- Flex recipe config files renamed to match the bundle alias
+  (`vardumper_ibexa_form_builder`): `config/packages/ibexa_form_builder.yaml`
+  → `vardumper_ibexa_form_builder.yaml` and
+  `ibexa_form_builder_admin_ui.yaml` → `vardumper_ibexa_form_builder_admin_ui.yaml`,
+  so they no longer collide with Ibexa's own Form Builder files. The
+  `Configuration` tree root node uses the same alias.
 
 ## [2.7.0] - 2026-12-30
 

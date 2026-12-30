@@ -1,2 +1,2 @@
-ibexa_form_builder_routes:
+vardumper_ibexa_form_builder_routes:
     resource: '@VardumperIbexaFormBuilderBundle/Resources/config/routes.yaml'

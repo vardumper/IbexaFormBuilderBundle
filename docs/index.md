@@ -11,8 +11,8 @@ hero:
       text: Introduction
       link: /introduction
     - theme: alt
-      text: README / Installation
-      link: https://github.com/vardumper/IbexaFormBuilderBundle#readme
+      text: Installation
+      link: /installation
   features:
     - title: Forms as content
       details: Manage forms, fields, fieldsets and horizontal groups in the Ibexa content tree — no code changes to add a field.
@@ -22,7 +22,7 @@ hero:
       linkText: Server-side validation
     - title: Render anywhere
       details: Embed a form with the render_form() Twig function, a render()/render_esi() subrequest, or a direct /form/{identifier} link.
-      link: /rendering
+      link: /getting-started/rendering
       linkText: Rendering a form
     - title: Storage & email
       details: Submissions are stored in a dedicated database table and/or delivered via email, browsable in the Admin UI.

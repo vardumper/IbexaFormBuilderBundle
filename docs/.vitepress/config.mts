@@ -20,6 +20,15 @@ export default defineConfig({
     // pages, but are intentionally not in the menu.
     sidebar: [
       { text: 'Introduction', link: '/introduction' },
+      { text: 'Installation', link: '/installation' },
+      {
+        text: 'Getting started',
+        items: [
+          { text: 'Your first form', link: '/getting-started/your-first-form' },
+          { text: 'Rendering a form', link: '/getting-started/rendering' },
+          { text: 'Page Builder block', link: '/getting-started/pagebuilder-block' },
+        ],
+      },
       {
         text: 'Events',
         items: [
@@ -33,12 +42,10 @@ export default defineConfig({
         ],
       },
       {
-        text: 'Guides',
+        text: 'Advanced Topics',
         items: [
-          { text: 'Rendering a form', link: '/rendering' },
           { text: 'Horizontal groups', link: '/horizontal-group' },
           { text: 'Server-side validation', link: '/server-side-validation' },
-          { text: 'Page Builder block', link: '/pagebuilder-block' },
         ],
       },
     ],

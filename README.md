@@ -70,9 +70,9 @@ composer require vardumper/ibexa-form-builder-bundle
 Symfony Flex will automatically:
 
 - Register the bundle in `config/bundles.php`
-- Copy the Doctrine ORM mapping config to `config/packages/ibexa_form_builder.yaml`
-- Copy the Ibexa admin-ui config to `config/packages/ibexa_form_builder_admin_ui.yaml`
-- Copy the route import to `config/routes/ibexa_form_builder.yaml`
+- Copy the Doctrine ORM mapping config to `config/packages/vardumper_ibexa_form_builder.yaml`
+- Copy the Ibexa admin-ui config to `config/packages/vardumper_ibexa_form_builder_admin_ui.yaml`
+- Copy the route import to `config/routes/vardumper_ibexa_form_builder.yaml`
 - Copy the database migration to `migrations/`
 
 ### 2. Run the migration
@@ -122,7 +122,7 @@ return [
 > Note: the extension already prepends this mapping, so this step is only needed if you removed that prepend; it is harmless to keep both.
 
 ```yaml
-# config/packages/ibexa_form_builder.yaml
+# config/packages/vardumper_ibexa_form_builder.yaml
 doctrine:
     orm:
         mappings:
@@ -136,13 +136,13 @@ doctrine:
 
 ### Register the admin-ui config
 
-Copy `flex/recipe/config/packages/ibexa_form_builder_admin_ui.yaml` from the bundle to `config/packages/ibexa_form_builder_admin_ui.yaml`. It wires the horizontal-group content view to the bundle's template.
+Copy `flex/recipe/config/packages/vardumper_ibexa_form_builder_admin_ui.yaml` from the bundle to `config/packages/vardumper_ibexa_form_builder_admin_ui.yaml`. It wires the horizontal-group content view to the bundle's template.
 
 ### Register the routes
 
 ```yaml
-# config/routes/ibexa_form_builder.yaml
-ibexa_form_builder_routes:
+# config/routes/vardumper_ibexa_form_builder.yaml
+vardumper_ibexa_form_builder_routes:
     resource: '@VardumperIbexaFormBuilderBundle/config/routes.yaml'
 ```
 
@@ -182,9 +182,9 @@ See step 4 above.
 Full documentation lives on the GitHub Pages site:
 
 * [Introduction](https://vardumper.github.io/IbexaFormBuilderBundle/introduction.html) — why this bundle exists, how it differs from Ibexa's Form Builder, theming, and events
-* [Rendering a form](https://vardumper.github.io/IbexaFormBuilderBundle/rendering.html) — `render_form()`, `render()` / `render_esi()`, and the `/form/{identifier}` route
+* [Rendering a form](https://vardumper.github.io/IbexaFormBuilderBundle/getting-started/rendering.html) — `render_form()`, `render()` / `render_esi()`, and the `/form/{identifier}` route
 * [Horizontal groups](https://vardumper.github.io/IbexaFormBuilderBundle/horizontal-group.html)
 * [Server-side validation](https://vardumper.github.io/IbexaFormBuilderBundle/server-side-validation.html)
-* [Page Builder block](https://vardumper.github.io/IbexaFormBuilderBundle/pagebuilder-block.html)
+* [Page Builder block](https://vardumper.github.io/IbexaFormBuilderBundle/getting-started/pagebuilder-block.html)
 
 Configuration, rendering, submission handling, console commands and running the tests are covered in the documentation as well — start with the [Introduction](https://vardumper.github.io/IbexaFormBuilderBundle/introduction.html).

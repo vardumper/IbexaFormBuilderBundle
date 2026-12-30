@@ -106,8 +106,8 @@ example listener: see [Events](/events/).
 
 ## Next steps
 
-* [Rendering a form](/rendering) — `render_form()`, `render()` / `render_esi()`, and the `/form/{identifier}` route
+* [Rendering a form](/getting-started/rendering) — `render_form()`, `render()` / `render_esi()`, and the `/form/{identifier}` route
 * [Horizontal groups](/horizontal-group) — side-by-side field layouts
 * [Server-side validation](/server-side-validation) — what happens when a submission fails validation
-* [Page Builder block](/pagebuilder-block) — embedding a form in Page Builder (Enterprise)
+* [Page Builder block](/getting-started/pagebuilder-block) — embedding a form in Page Builder (Enterprise)
 * [Events](/events/) — hook into the submission lifecycle

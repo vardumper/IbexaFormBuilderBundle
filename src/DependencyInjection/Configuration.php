@@ -11,7 +11,7 @@ final class Configuration implements ConfigurationInterface
 {
     public function getConfigTreeBuilder(): TreeBuilder
     {
-        $treeBuilder = new TreeBuilder('ibexa_form_builder');
+        $treeBuilder = new TreeBuilder('vardumper_ibexa_form_builder');
 
         $treeBuilder->getRootNode()
             ->children()
