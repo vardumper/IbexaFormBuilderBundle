@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace vardumper\IbexaFormBuilderBundle\DependencyInjection;
 
 use Symfony\Component\Config\FileLocator;
+use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
+use Symfony\Component\Yaml\Yaml;
 use vardumper\IbexaFormBuilderBundle\Menu\ConfigureMainMenuListener;
 
 final class IbexaFormBuilderExtension extends Extension implements PrependExtensionInterface
@@ -133,26 +135,14 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
         // Page Builder block (issue #28): only meaningful on
         // Enterprise installs with ibexa_fieldtype_page; prepended
         // config for an unregistered extension is ignored by Symfony.
-        $container->prependExtensionConfig('ibexa_fieldtype_page', [
-            'page_builder' => [
-                'blocks' => [
-                    'form_builder_form' => [
-                        'name' => 'Form Builder form',
-                        'icon' => 'form',
-                        'attributes' => [
-                            'form_identifier' => [
-                                'type' => 'string',
-                                'name' => 'Form identifier (name or ID)',
-                            ],
-                        ],
-                        'views' => [
-                            'default' => [
-                                'template' => '@VardumperIbexaFormBuilderBundle/page_builder/form_builder_form.html.twig',
-                            ],
-                        ],
-                    ],
-                ],
-            ],
-        ]);
+        $blocksFile = \dirname(__DIR__) . '/Resources/config/blocks.yaml';
+        $container->prependExtensionConfig('ibexa_fieldtype_page', Yaml::parseFile($blocksFile));
+        $container->addResource(new FileResource($blocksFile));
+
+        // UDW configuration restricting the block's embed picker to
+        // form_builder_form content types (mirrors ibexa/form-builder).
+        $udwFile = \dirname(__DIR__) . '/Resources/config/universal_discovery_widget.yaml';
+        $container->prependExtensionConfig('ibexa', Yaml::parseFile($udwFile));
+        $container->addResource(new FileResource($udwFile));
     }
 }

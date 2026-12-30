@@ -1,0 +1,7 @@
+system:
+    default:
+        universal_discovery_widget_module:
+            configuration:
+                form_builder_form:
+                    multiple: false
+                    allowed_content_types: ['form_builder_form']

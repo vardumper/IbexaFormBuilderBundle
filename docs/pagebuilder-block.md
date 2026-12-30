@@ -9,13 +9,9 @@ config for extensions that are not registered, so OSS installs are
 unaffected, and Enterprise installs get a "Form Builder form" block
 in the Page Builder block menu with no extra configuration.
 
-The block takes one attribute, `form_identifier` (the form's name or
-content ID), and renders the form through the normal `render_form`
-action as a subrequest, so preview and submission behave exactly
-like a standalone form.
-
-Known limitation: the attribute is a plain string, not a content
-picker. A `content`-type attribute would need a Universal Discovery
-Widget configuration restricted to `form_builder_form` content
-types; add it when an Enterprise install is available to test
-against.
+The block takes one `embed` attribute (`contentId`) whose
+Universal Discovery Widget configuration is prepended under the
+`form_builder_form` name and restricted to `form_builder_form`
+content types, so editors pick the form in one click. It renders
+the form through the normal `render_form` action as a subrequest,
+so preview and submission behave exactly like a standalone form.

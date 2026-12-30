@@ -1,0 +1,23 @@
+blocks:
+    form_builder_form:
+        name: Form Builder form
+        thumbnail: 'bundles/vardumperibexaformbuilder/icons/icons-sprite.svg#form'
+        views:
+            default: { name: 'Default block layout', template: '@VardumperIbexaFormBuilderBundle/page_builder/form_builder_form.html.twig' }
+        attributes:
+            contentId:
+                name: Form
+                type: embed
+                options:
+                    udw_config_name: form_builder_form
+                validators:
+                    not_blank:
+                        message: You must select a form
+                    regexp:
+                        options:
+                            pattern: '/[0-9]+/'
+                        message: Choose a form
+                    content_type:
+                        message: You must select a Form
+                        options:
+                            types: form_builder_form

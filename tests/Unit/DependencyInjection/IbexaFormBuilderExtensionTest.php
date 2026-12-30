@@ -79,9 +79,14 @@ it('prepend() registers a Page Builder block for form_builder_form', function ()
     (new IbexaFormBuilderExtension())->prepend($container);
 
     $configs = $container->getExtensionConfig('ibexa_fieldtype_page');
-    $blocks = array_merge(...array_column(array_column($configs, 'page_builder'), 'blocks'));
+    $blocks = array_merge(...array_column($configs, 'blocks'));
 
     expect($blocks)->toHaveKey('form_builder_form')
-        ->and($blocks['form_builder_form']['attributes']['form_identifier']['type'])->toBe('string')
+        ->and($blocks['form_builder_form']['attributes']['contentId']['type'])->toBe('embed')
+        ->and($blocks['form_builder_form']['attributes']['contentId']['options']['udw_config_name'])->toBe('form_builder_form')
         ->and($blocks['form_builder_form']['views']['default']['template'])->toBe('@VardumperIbexaFormBuilderBundle/page_builder/form_builder_form.html.twig');
+
+    $ibexaConfigs = $container->getExtensionConfig('ibexa');
+    $udw = array_merge(...array_column($ibexaConfigs, 'system'));
+    expect($udw['default']['universal_discovery_widget_module']['configuration']['form_builder_form']['allowed_content_types'])->toBe(['form_builder_form']);
 });
