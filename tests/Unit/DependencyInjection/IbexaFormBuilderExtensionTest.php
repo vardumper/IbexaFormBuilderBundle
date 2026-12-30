@@ -73,3 +73,15 @@ it('prepend() registers doctrine ORM attribute mapping for IbexaFormBuilder', fu
         ->and($mappings['IbexaFormBuilder']['type'])->toBe('attribute')
         ->and($mappings['IbexaFormBuilder']['alias'])->toBe('IbexaFormBuilder');
 });
+
+it('prepend() registers a Page Builder block for form_builder_form', function () {
+    $container = new ContainerBuilder();
+    (new IbexaFormBuilderExtension())->prepend($container);
+
+    $configs = $container->getExtensionConfig('ibexa_fieldtype_page');
+    $blocks = array_merge(...array_column(array_column($configs, 'page_builder'), 'blocks'));
+
+    expect($blocks)->toHaveKey('form_builder_form')
+        ->and($blocks['form_builder_form']['attributes']['form_identifier']['type'])->toBe('string')
+        ->and($blocks['form_builder_form']['views']['default']['template'])->toBe('@VardumperIbexaFormBuilderBundle/page_builder/form_builder_form.html.twig');
+});
