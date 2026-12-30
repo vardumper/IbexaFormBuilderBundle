@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Symfony\Component\Form\Extension\Core\Type\DateType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Forms;
 use vardumper\IbexaFormBuilderBundle\Form\Type\FormSubmissionFilterType;
@@ -19,12 +19,16 @@ it('builds form with expected fields', function () use ($factory) {
         ->and($form->has('filter'))->toBeTrue();
 });
 
-it('contentId field is IntegerType and not required', function () use ($factory) {
-    $form = $factory->create(FormSubmissionFilterType::class);
+it('contentId field is a ChoiceType dropdown of form names, not required', function () use ($factory) {
+    $form = $factory->create(FormSubmissionFilterType::class, null, [
+        'form_choices' => ['3-Step Checkout' => 74, 'Contact' => 81],
+    ]);
     $config = $form->get('contentId')->getConfig();
 
-    expect($config->getType()->getInnerType())->toBeInstanceOf(IntegerType::class)
-        ->and($config->getOption('required'))->toBeFalse();
+    expect($config->getType()->getInnerType())->toBeInstanceOf(ChoiceType::class)
+        ->and($config->getOption('required'))->toBeFalse()
+        ->and($config->getOption('placeholder'))->toBe('All forms')
+        ->and($config->getOption('choices'))->toBe(['3-Step Checkout' => 74, 'Contact' => 81]);
 });
 
 it('dateFrom and dateTo fields are DateType with single_text widget', function () use ($factory) {

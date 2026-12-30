@@ -33,17 +33,11 @@
 
         <h3>Submitted Data</h3>
         <table class="ibexa-table table">
-            <thead>
-                <tr>
-                    <th>Field</th>
-                    <th>Value</th>
-                </tr>
-            </thead>
             <tbody>
-                {% for key, value in submission.data %}
+                {% for row in dataRows %}
                     <tr>
-                        <td class="fw-semibold">{{ key|replace({'_': ' '})|title }}</td>
-                        <td>{{ value|fb_stringify }}</td>
+                        <th scope="row">{{ row.label }}:</th>
+                        <td>{{ row.value }}</td>
                     </tr>
                 {% else %}
                     <tr><td colspan="2" class="text-muted">No data recorded.</td></tr>
