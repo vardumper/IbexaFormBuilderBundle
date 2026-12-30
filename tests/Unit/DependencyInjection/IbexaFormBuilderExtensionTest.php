@@ -74,19 +74,13 @@ it('prepend() registers doctrine ORM attribute mapping for IbexaFormBuilder', fu
         ->and($mappings['IbexaFormBuilder']['alias'])->toBe('IbexaFormBuilder');
 });
 
-it('prepend() registers a front-end full view rendering the form', function () {
+it('prepend() does not register a content_view (admin view must not be hijacked)', function () {
     $container = new ContainerBuilder();
     (new IbexaFormBuilderExtension())->prepend($container);
 
-    $view = null;
     foreach ($container->getExtensionConfig('ibexa') as $config) {
-        $view ??= $config['system']['default']['content_view']['full']['form_builder_form'] ?? null;
+        expect($config['system']['default']['content_view'] ?? null)->toBeNull();
     }
-
-    expect($view['template'])
-        ->toBe('@VardumperIbexaFormBuilderBundle/content/full.html.twig')
-        ->and($view['match'])
-        ->toBe(['\Ibexa\Core\MVC\Symfony\Matcher\ContentBased\Identifier\ContentType' => ['form_builder_form']]);
 });
 
 it('prepend() registers a Page Builder block for form_builder_form', function () {
