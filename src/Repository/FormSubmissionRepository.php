@@ -29,7 +29,14 @@ class FormSubmissionRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function findPaginatedQuery(?int $contentId = null, ?DateTimeInterface $dateFrom = null, ?DateTimeInterface $dateTo = null): Query
+    /**
+     * All submissions matching the filters, newest first. Sorting and
+     * pagination happen in the controller: "Form Name" lives in Ibexa
+     * content, not in this table, so it cannot be ordered in DQL.
+     *
+     * @return FormSubmission[]
+     */
+    public function findFiltered(?int $contentId = null, ?DateTimeInterface $dateFrom = null, ?DateTimeInterface $dateTo = null): array
     {
         $qb = $this->createQueryBuilder('s')
             ->orderBy('s.submittedAt', 'DESC');
@@ -49,6 +56,6 @@ class FormSubmissionRepository extends ServiceEntityRepository
                 ->setParameter('dateTo', $dateTo);
         }
 
-        return $qb->getQuery();
+        return $qb->getQuery()->getResult();
     }
 }

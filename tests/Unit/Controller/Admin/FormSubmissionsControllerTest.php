@@ -141,6 +141,29 @@ it('flattenData produces one row per leaf field with humanized paths', function 
     ]);
 });
 
+it('sortSubmissions orders by form name, date and IP with direction', function (): void {
+    $method = new ReflectionMethod(FormSubmissionsController::class, 'sortSubmissions');
+    $make = static function (int $id, int $contentId, string $date, ?string $ip) {
+        $row = \vardumper\IbexaFormBuilderBundle\Entity\FormSubmission::create($contentId, [], $ip);
+        (new ReflectionProperty($row, 'id'))->setValue($row, $id);
+        (new ReflectionProperty($row, 'submittedAt'))->setValue($row, new DateTimeImmutable($date));
+
+        return $row;
+    };
+
+    $rows = [$make(1, 74, '2026-01-02 10:00:00', '10.0.0.2'), $make(2, 81, '2026-01-03 10:00:00', '10.0.0.1'), $make(3, 74, '2026-01-01 10:00:00', '10.0.0.3')];
+    $names = [74 => 'Zebra Form', 81 => 'Alpha Form'];
+
+    $method->invokeArgs(null, [&$rows, 'form', 'asc', $names]);
+    expect(array_map(static fn ($r) => $r->getId(), $rows))->toBe([2, 3, 1]);
+
+    $method->invokeArgs(null, [&$rows, 'submittedAt', 'desc', $names]);
+    expect(array_map(static fn ($r) => $r->getId(), $rows))->toBe([2, 1, 3]);
+
+    $method->invokeArgs(null, [&$rows, 'ipAddress', 'asc', $names]);
+    expect(array_map(static fn ($r) => $r->getId(), $rows))->toBe([2, 1, 3]);
+});
+
 it('listAction renders the paginated list of submissions', function (): void {
     $em = sqliteEm();
     $registry = testMock(ManagerRegistry::class);
