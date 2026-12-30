@@ -207,3 +207,9 @@ it('instantiate() creates constraint with options', function () {
     expect($constraint)->toBeInstanceOf(Constraints\Regex::class)
         ->and($constraint->pattern)->toBe('/^\d+$/');
 });
+
+it('drops pattern and length bounds for non-text input types', function () use ($resolver) {
+    $result = $resolver->resolve(['type' => 'date', 'pattern' => '^[0-9]+$', 'minlength' => '2', 'maxlength' => '10']);
+
+    expect(array_column($result, 'class'))->toBe([\Symfony\Component\Validator\Constraints\Date::class]);
+});

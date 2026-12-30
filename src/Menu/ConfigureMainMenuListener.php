@@ -24,6 +24,7 @@ use JMS\TranslationBundle\Translation\TranslationContainerInterface;
 final class ConfigureMainMenuListener implements TranslationContainerInterface
 {
     public const string ITEM_CONTENT__FORMS = 'main__content__form_builder';
+    public const string ITEM_CONTENT__FORMS__SUBMISSIONS = 'main__content__form_builder__submissions';
 
     public function __construct(
         private readonly MenuItemFactoryInterface $menuItemFactory,
@@ -59,6 +60,18 @@ final class ConfigureMainMenuListener implements TranslationContainerInterface
 
         if ($formLocationMenuItem !== null) {
             $contentMenu->addChild($formLocationMenuItem);
+
+            // Submissions live under Forms (issue #27), not only under
+            // Administration. The Admin entry is kept for installs
+            // without a Forms container.
+            if (!isset($formLocationMenuItem->getChildren()[self::ITEM_CONTENT__FORMS__SUBMISSIONS])) {
+                $formLocationMenuItem->addChild(
+                    $this->menuItemFactory->createItem(
+                        self::ITEM_CONTENT__FORMS__SUBMISSIONS,
+                        ['label' => 'Submissions', 'route' => 'ibexa_form_builder.submissions_list'],
+                    ),
+                );
+            }
         }
     }
 
@@ -66,6 +79,7 @@ final class ConfigureMainMenuListener implements TranslationContainerInterface
     {
         return [
             (new Message(self::ITEM_CONTENT__FORMS, 'ibexa_menu'))->setDesc('Forms'),
+            (new Message(self::ITEM_CONTENT__FORMS__SUBMISSIONS, 'ibexa_menu'))->setDesc('Submissions'),
         ];
     }
 }

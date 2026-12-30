@@ -77,7 +77,11 @@ final class ConstraintResolver
 
         $minLen = isset($v['minlength']) && $v['minlength'] !== '' ? (int) $v['minlength'] : null; /** minlength / maxlength → Length */
         $maxLen = isset($v['maxlength']) && $v['maxlength'] !== '' ? (int) $v['maxlength'] : null;
-        if ($minLen !== null || $maxLen !== null) {
+        // Cross-field consistency (issue #18): length bounds only apply
+        // to text-like inputs; drop them for date/number/checkbox/… even
+        // when stale stored values carry them.
+        $textLike = $type === '' || \in_array($type, ['text', 'email', 'url', 'tel', 'search', 'password'], true);
+        if ($textLike && ($minLen !== null || $maxLen !== null)) {
             $opts = [];
             if ($minLen !== null) {
                 $opts['min'] = $minLen;
@@ -104,7 +108,7 @@ final class ConstraintResolver
         }
 
         $pattern = (string) ($v['pattern'] ?? ''); /** pattern → Regex */
-        if ($pattern !== '') {
+        if ($textLike && $pattern !== '') {
             if (!\str_starts_with($pattern, '/')) {
                 $pattern = '/' . \addcslashes($pattern, '/') . '/';
             }

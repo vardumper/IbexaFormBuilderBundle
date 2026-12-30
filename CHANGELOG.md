@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-30
+
+### Added
+
+- Native rendering for `datalist`, `output`, `progress` and `meter`
+  (`<datalist>`, `<output>`, `<progress>`, `<meter>`) instead of
+  `TextType`/compound fallbacks; progress/meter derive
+  `aria-valuemin`/`max`/`now` from `value`/`min`/`max` (#20).
+- Editor-friendly validation constraints: the `constraints` JSON is
+  edited via structured checkboxes (NotBlank, Email, Url, Uuid, Ip,
+  Hostname, Positive, Negative), length/range numbers and a regex
+  field in the field editor; storage stays the JSON array
+  `ConstraintResolver` reads, unknown entries round-trip verbatim (#17).
+- "Submissions" sub-menu item under Forms in the main navigation
+  (Administration entry kept), a Submitted Data preview column in
+  the submissions list, working date-from/date-to filtering, a
+  styled filter bar and `localStorage` persistence of filter
+  settings (#27).
+
+### Changed
+
+- Cross-field consistency: contradictory attributes are hidden in
+  the editor and dropped at render (e.g. `inputmode`/`pattern`/
+  length bounds on date/number/checkbox inputs, `aria-valuemin`/
+  `max`/`now` on text inputs) (#18).
+- The form `action` field is hidden in the editor (the bundle
+  generates the action URL itself); the definition and stored
+  values are kept (#24). No field definitions were deleted (#25);
+  the editor stays a vanilla-JS overlay on the stock Ibexa edit
+  view, no framework (#26). See `docs/adr/0004-editor-decisions-2026-12-30.md`.
+
 ## [1.4.0] - 2026-12-30
 
 ### Changed

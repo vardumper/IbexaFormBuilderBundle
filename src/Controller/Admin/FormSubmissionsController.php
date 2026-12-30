@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace vardumper\IbexaFormBuilderBundle\Controller\Admin;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Ibexa\Contracts\AdminUi\Controller\Controller;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
@@ -35,11 +36,19 @@ final class FormSubmissionsController extends Controller
         $filterForm->handleRequest($request);
 
         $contentId = null;
+        $dateFrom = null;
+        $dateTo = null;
         if ($filterForm->isSubmitted() && $filterForm->isValid()) {
             $contentId = $filterForm->get('contentId')->getData();
+            $dateFrom = $filterForm->get('dateFrom')->getData();
+            // DateType single_text yields a DateTime at midnight; the
+            // "to" day is inclusive, so bound it to end-of-day.
+            if (($dateToValue = $filterForm->get('dateTo')->getData()) instanceof \DateTimeInterface) {
+                $dateTo = DateTimeImmutable::createFromInterface($dateToValue)->setTime(23, 59, 59);
+            }
         }
 
-        $query = $this->repository->findPaginatedQuery($contentId);
+        $query = $this->repository->findPaginatedQuery($contentId, $dateFrom, $dateTo);
         $pagerfanta = new Pagerfanta(new QueryAdapter($query));
         $pagerfanta->setMaxPerPage(self::PER_PAGE);
         $pagerfanta->setCurrentPage(\max(1, (int) $request->query->get('page', 1)));

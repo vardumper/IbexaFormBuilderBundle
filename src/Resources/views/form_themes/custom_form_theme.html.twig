@@ -54,6 +54,65 @@ You can override individual blocks for specific field types:
     >{{ value|default('') }}</textarea>
 {% endblock %}
 
+{# Native display elements (issue #20). These render real HTML elements,
+   not inputs: value/min/max/low/high/optimum arrive via attr/data. #}
+{% block datalist_widget %}
+    <datalist
+        id="{{ id }}"
+        {% for attrName, attrValue in attr %}
+            {% if attrName not in ['id'] and attrValue is not same as(false) and attrValue is not null and attrValue != '' %}
+                {{ attrName }}="{{ attrValue }}"
+            {% endif %}
+        {% endfor %}
+    >
+        {% for option in native_options %}
+            <option value="{{ option.value }}"{% if option.disabled %} disabled="disabled"{% endif %}>{{ option.label }}</option>
+        {% endfor %}
+    </datalist>
+{% endblock %}
+
+{% block output_widget %}
+    <output
+        id="{{ id }}"
+        {% if attr['for'] is defined %}for="{{ attr['for'] }}"{% endif %}
+        {% for attrName, attrValue in attr %}
+            {% if attrName not in ['id', 'for'] and attrValue is not same as(false) and attrValue is not null and attrValue != '' %}
+                {{ attrName }}="{{ attrValue }}"
+            {% endif %}
+        {% endfor %}
+    >{{ value|default('') }}</output>
+{% endblock %}
+
+{% block progress_widget %}
+    <progress
+        id="{{ id }}"
+        {% if attr['value'] is defined %}value="{{ attr['value'] }}"{% elseif value is defined and value is not empty %}value="{{ value }}"{% endif %}
+        {% if attr['max'] is defined %}max="{{ attr['max'] }}"{% endif %}
+        {% for attrName, attrValue in attr %}
+            {% if attrName not in ['id', 'value', 'max'] and attrValue is not same as(false) and attrValue is not null and attrValue != '' %}
+                {{ attrName }}="{{ attrValue }}"
+            {% endif %}
+        {% endfor %}
+    >{{ value|default('') }}</progress>
+{% endblock %}
+
+{% block meter_widget %}
+    <meter
+        id="{{ id }}"
+        {% if attr['value'] is defined %}value="{{ attr['value'] }}"{% elseif value is defined and value is not empty %}value="{{ value }}"{% endif %}
+        {% if attr['min'] is defined %}min="{{ attr['min'] }}"{% endif %}
+        {% if attr['max'] is defined %}max="{{ attr['max'] }}"{% endif %}
+        {% if attr['low'] is defined %}low="{{ attr['low'] }}"{% endif %}
+        {% if attr['high'] is defined %}high="{{ attr['high'] }}"{% endif %}
+        {% if attr['optimum'] is defined %}optimum="{{ attr['optimum'] }}"{% endif %}
+        {% for attrName, attrValue in attr %}
+            {% if attrName not in ['id', 'value', 'min', 'max', 'low', 'high', 'optimum'] and attrValue is not same as(false) and attrValue is not null and attrValue != '' %}
+                {{ attrName }}="{{ attrValue }}"
+            {% endif %}
+        {% endfor %}
+    >{{ value|default('') }}</meter>
+{% endblock %}
+
 {% block choice_widget %}
     {% if expanded %}
         {{ block('choice_widget_expanded') }}

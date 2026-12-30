@@ -82,3 +82,22 @@ it('does not add the item when the factory cannot load the location', function (
 
     expect(isset($contentMenu->getChildren()[ConfigureMainMenuListener::ITEM_CONTENT__FORMS]))->toBeFalse();
 });
+
+it('adds a Submissions child under the Forms item', function (): void {
+    $factory = testMock(MenuItemFactoryInterface::class);
+    $formsItem = new MenuItem(ConfigureMainMenuListener::ITEM_CONTENT__FORMS, new MenuFactory());
+    $submissionsItem = new MenuItem(ConfigureMainMenuListener::ITEM_CONTENT__FORMS__SUBMISSIONS, new MenuFactory());
+    $factory->method('createLocationMenuItem')->willReturn($formsItem);
+    $factory->method('createItem')
+        ->with(ConfigureMainMenuListener::ITEM_CONTENT__FORMS__SUBMISSIONS, ['label' => 'Submissions', 'route' => 'ibexa_form_builder.submissions_list'])
+        ->willReturn($submissionsItem);
+
+    $resolver = testMock(ConfigResolverInterface::class);
+    $resolver->method('hasParameter')->willReturn(true);
+    $resolver->method('getParameter')->willReturn(55);
+
+    [$event, $contentMenu] = makeMenuEvent();
+    (new ConfigureMainMenuListener($factory, $resolver))->onMenuConfigure($event);
+
+    expect(isset($formsItem->getChildren()[ConfigureMainMenuListener::ITEM_CONTENT__FORMS__SUBMISSIONS]))->toBeTrue();
+});

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace vardumper\IbexaFormBuilderBundle\Repository;
 
+use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query;
 use Doctrine\Persistence\ManagerRegistry;
@@ -28,7 +29,7 @@ class FormSubmissionRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function findPaginatedQuery(?int $contentId = null): Query
+    public function findPaginatedQuery(?int $contentId = null, ?DateTimeInterface $dateFrom = null, ?DateTimeInterface $dateTo = null): Query
     {
         $qb = $this->createQueryBuilder('s')
             ->orderBy('s.submittedAt', 'DESC');
@@ -36,6 +37,16 @@ class FormSubmissionRepository extends ServiceEntityRepository
         if ($contentId !== null) {
             $qb->andWhere('s.contentId = :contentId')
                 ->setParameter('contentId', $contentId);
+        }
+
+        if ($dateFrom !== null) {
+            $qb->andWhere('s.submittedAt >= :dateFrom')
+                ->setParameter('dateFrom', $dateFrom);
+        }
+
+        if ($dateTo !== null) {
+            $qb->andWhere('s.submittedAt <= :dateTo')
+                ->setParameter('dateTo', $dateTo);
         }
 
         return $qb->getQuery();
