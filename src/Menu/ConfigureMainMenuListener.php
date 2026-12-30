@@ -60,18 +60,22 @@ final class ConfigureMainMenuListener implements TranslationContainerInterface
 
         if ($formLocationMenuItem !== null) {
             $contentMenu->addChild($formLocationMenuItem);
+        }
 
-            // Submissions live under Forms (issue #27), not only under
-            // Administration. The Admin entry is kept for installs
-            // without a Forms container.
-            if (!isset($formLocationMenuItem->getChildren()[self::ITEM_CONTENT__FORMS__SUBMISSIONS])) {
-                $formLocationMenuItem->addChild(
-                    $this->menuItemFactory->createItem(
-                        self::ITEM_CONTENT__FORMS__SUBMISSIONS,
-                        ['label' => 'Submissions', 'route' => 'ibexa_form_builder.submissions_list'],
-                    ),
-                );
-            }
+        // Submissions sit next to Forms, not under it: Ibexa renders
+        // any menu item with children as a non-clickable expander, so
+        // nesting would make the Forms link itself unusable.
+        if (!isset($contentMenu->getChildren()[self::ITEM_CONTENT__FORMS__SUBMISSIONS])) {
+            $contentMenu->addChild(
+                $this->menuItemFactory->createItem(
+                    self::ITEM_CONTENT__FORMS__SUBMISSIONS,
+                    [
+                        'label' => 'Submissions',
+                        'route' => 'ibexa_form_builder.submissions_list',
+                        'extras' => ['orderNumber' => 46],
+                    ],
+                ),
+            );
         }
     }
 
