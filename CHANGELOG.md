@@ -5,6 +5,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-30
+
+### Added
+
+- `render_form()` Twig shorthand on Ibexa 5, matching Ibexa 6:
+  `{{ render_form(74) }}`, `{{ render_form('Name') }}`,
+  `render_form(contentId: …)`, `render_form(locationId: …)`.
+- Form Submissions admin: filter by form name via a dropdown
+  instead of a raw content ID, and a Form Name column in the
+  listing instead of the content ID.
+
+### Fixed
+
+- Submission detail view now renders one row per leaf field
+  (flattened nested data) and shows the form name as a link to
+  the form instead of the content ID.
+- Nested submission data (multi-step / grouped fields) crashed
+  the submissions list, detail view, and email with "Array to
+  string conversion"; a recursive `fb_stringify` filter now
+  flattens values safely.
+- The CSRF `_token` is stripped recursively from submission data
+  before storage, so it no longer appears in stored submissions.
+- Submissions pagination only rendered past 25 rows and its
+  links dropped the active filter; links now preserve the
+  filter query.
+- Submissions filter form now uses the Ibexa form theme
+  (styled dropdown/date inputs), and the filter bar is aligned:
+  date inputs match the dropdown/submit height and the Filter
+  button sizes to its label.
+- Submission view buttons used the nonexistent
+  `ibexa-btn--ghost-danger` class; Back to list and Delete now
+  use real secondary buttons (Delete in red).
+
 ## [1.6.4] - 2026-12-30
 
 ### Fixed
