@@ -291,7 +291,12 @@ class ContentFormFactory
             throw new InvalidArgumentException('Unknown error.');
         }
 
-        $fieldDefinition = $this->loadContentType((int) $content->contentInfo->contentTypeId)->getFieldDefinition('type');
+        $fieldDefinition = $this->loadContentType((int) $content->contentInfo->contentTypeId)
+            ->getFieldDefinition('form_builder_type')
+            ?? $this->loadContentType((int) $content->contentInfo->contentTypeId)->getFieldDefinition('type');
+        if ($fieldDefinition === null) {
+            throw new InvalidArgumentException('Form field type settings are not properly configured.');
+        }
         $fieldSettings = $fieldDefinition->getFieldSettings();
         $field = $selection[0];
 
