@@ -93,9 +93,27 @@ final class FormSubmissionsController extends Controller
             throw $this->createNotFoundException(sprintf('Form submission #%d not found.', $id));
         }
 
+        $formName = '#' . $submission->getContentId();
+        $formUrl = null;
+        try {
+            $form = $this->contentService->loadContent($submission->getContentId());
+            $formName = $form->getName() ?? $formName;
+            $mainLocation = $form->contentInfo->getMainLocation();
+            if ($mainLocation !== null) {
+                $formUrl = $this->generateUrl('ibexa.content.view', [
+                    'contentId' => $form->id,
+                    'locationId' => $mainLocation->id,
+                ]);
+            }
+        } catch (\Throwable) {
+            // Form content was deleted: fall back to the raw ID.
+        }
+
         return $this->render('@VardumperIbexaFormBuilderBundle/admin/form_submissions/view.html.twig', [
             'submission' => $submission,
             'dataRows' => self::flattenData($submission->getData()),
+            'formName' => $formName,
+            'formUrl' => $formUrl,
         ]);
     }
 

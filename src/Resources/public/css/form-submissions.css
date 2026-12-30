@@ -33,3 +33,14 @@
 .fb-submission-preview__more {
     color: var(--ibexa-color-text-subdued, #6b7683);
 }
+
+/* Danger variant: neither Ibexa 5 (ibexa-btn) nor Ibexa 6 (ids-btn)
+   ships one, so color the secondary button red. */
+.fb-btn--danger {
+    color: var(--ibexa-color-error, #c0392b) !important;
+    border-color: var(--ibexa-color-error, #c0392b) !important;
+}
+.fb-btn--danger:hover {
+    background-color: var(--ibexa-color-error, #c0392b) !important;
+    color: #fff !important;
+}
