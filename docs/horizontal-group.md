@@ -7,6 +7,9 @@ you control the layout entirely with your own CSS.
 
 ## Creating one
 
+![Editing a Horizontal Group](/screenshots/horizontal-group-edit.png)
+
+
 1. Inside a form, create a **Horizontal Group** content item.
 2. Add fields as children of the group (inputs, selects, buttons, …).
    Children render in `order` order, exactly like fields directly
@@ -18,6 +21,9 @@ The group itself is not a fieldset: it has no legend and no border.
 Use a **Fieldset** when you want a labelled, bordered section.
 
 ## Sample CSS
+
+![Horizontal group rendered on the frontend: First name and Last name side by side](/screenshots/frontend-horizontal-group.png)
+
 
 The bundle ships no layout CSS for groups, so add something like this
 to your theme:

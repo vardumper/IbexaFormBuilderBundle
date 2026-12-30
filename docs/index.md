@@ -13,17 +13,15 @@ hero:
     - theme: alt
       text: Installation
       link: /installation
-  features:
-    - title: Forms as content
-      details: Manage forms, fields, fieldsets and horizontal groups in the Ibexa content tree — no code changes to add a field.
-    - title: Symfony Forms + validation
-      details: Built on Symfony Forms, with browser and server-side validation. Invalid submissions are re-rendered with errors; nothing is stored or emailed.
-      link: /server-side-validation
-      linkText: Server-side validation
-    - title: Render anywhere
-      details: Embed a form with the render_form() Twig function, a render()/render_esi() subrequest, or a direct /form/{identifier} link.
-      link: /getting-started/rendering
-      linkText: Rendering a form
-    - title: Storage & email
-      details: Submissions are stored in a dedicated database table and/or delivered via email, browsable in the Admin UI.
+features:
+  - title: Symfony Forms + Validation
+    details: Built on Symfony Forms, with browser and server-side validation. Invalid submissions are re-rendered with errors; nothing is stored or emailed.
+    link: /server-side-validation
+    linkText: Server-side validation
+  - title: Render anywhere
+    details: <ol><li>&bull; Twig via render_form(), render() or render_esi()</li><li>&bull; Controller via $this->forward()</li><li>&bull; Pagebuilder embed</li><li>&bull; Direct Link (content view)</li></ol>
+    link: /getting-started/rendering
+    linkText: Rendering a form
+  - title: Storage & email
+    details: Submissions are stored in a dedicated database table and/or delivered via email, browsable in the Admin UI.
 ---

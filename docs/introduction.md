@@ -6,6 +6,9 @@ This bundle started as a porting problem. Ibexa OSS is a great CMS. Porting a bl
 
 ## How it differs from Ibexa's Form Builder
 
+![Forms container in the Admin UI, with a Form and its fields as content items](/screenshots/forms-container.png)
+
+
 Ibexa's Form Factory (Enterprise Form Builder) models a form as a
 **single form content object**: one content item holds the whole form,
 including its field definitions, validations, etc.

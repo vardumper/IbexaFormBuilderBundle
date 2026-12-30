@@ -7,6 +7,9 @@ and the content types are in place.
 
 ## 1. Create the form
 
+![Content type picker: Form Builder group](/screenshots/content-type-picker.webp)
+
+
 1. Open the **Forms** container in the content tree (or wherever you
    keep forms) and create a new **Form** content item.
 2. Give it an **Internal Name**, e.g. `Contact Form`. This is what you
@@ -67,6 +70,8 @@ and are redirected back to the form. Then verify:
   form re-renders with the error next to the field, and nothing is
   stored or emailed. See
   [Server-side validation](/server-side-validation).
+
+![The submission in Admin UI → Form Submissions](/screenshots/submissions-list.png)
 
 ## Next steps
 

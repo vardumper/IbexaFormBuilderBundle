@@ -10,6 +10,8 @@ email action happens.
 
 ## Available data
 
+
+
 | Method | Returns |
 |---|---|
 | `getForm()` | `FormInterface` — the built Symfony form, with submitted values |

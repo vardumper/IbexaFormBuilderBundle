@@ -1,5 +1,7 @@
 # ADR 0004 — Editor decisions for issues #24, #25, #26
 
+![Forms container in the Admin UI](/screenshots/forms-container.png)
+
 Status: accepted 2026-12-30 (release 1.5.0 / 2.4.0).
 
 ## #24 — `form_builder_action`: hide in the editor

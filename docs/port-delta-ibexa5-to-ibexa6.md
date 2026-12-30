@@ -1,5 +1,7 @@
 # Port delta: feature/field-editor-grouping (ibexa-5) → feature/field-editor-grouping-6 (ibexa-6)
 
+![Forms container in the Admin UI](/screenshots/forms-container.png)
+
 Cherry-picked 2026-12-29. Commits:
 
 | ibexa-5 | ibexa-6 | Subject |

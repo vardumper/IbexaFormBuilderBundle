@@ -158,5 +158,7 @@ bin/console vardumper:form-builder:install-content-types
 See step 4 above.
 
 ## Next steps
+![Admin UI after installation](/screenshots/admin-dashboard.png)
+
 
 * [Your first form](/getting-started/your-first-form) — build a contact form in the Admin UI

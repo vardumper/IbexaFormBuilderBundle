@@ -9,6 +9,8 @@ subject or body — or to suppress the send entirely.
 
 ## Available data
 
+
+
 | Method | Returns |
 |---|---|
 | `getEmail()` | `Email` — the Symfony Mime email; mutate it directly |

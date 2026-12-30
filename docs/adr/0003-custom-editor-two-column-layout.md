@@ -1,5 +1,7 @@
 # Custom editor with two-column layout for field editing
 
+![Forms container in the Admin UI](/screenshots/forms-container.png)
+
 Field editing in the Ibexa Admin UI is driven by flat, position-ordered
 field definitions (up to 84 fields for `input`), with no grouping, columns,
 or conditional visibility, and the bundle ships no JS/CSS. We will build a

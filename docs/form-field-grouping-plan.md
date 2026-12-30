@@ -1,5 +1,7 @@
 # Form field grouping plan
 
+![Editing a Form in the Admin UI — the grouped field editor](/screenshots/form-edit.png)
+
 Status: **plan, agreed 2026-12-29** (grill-with-docs session). No editor code
 has been written yet. Phase 1 (dead-attribute fix) is done but unpushed —
 see §2. Implementation order: **`ibexa-5` first, then port to `ibexa-6`**

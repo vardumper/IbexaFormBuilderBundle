@@ -9,6 +9,8 @@ for every accepted submission, whether or not it is stored or emailed.
 
 ## Available data
 
+
+
 | Method | Returns |
 |---|---|
 | `getContentId()` | `int` — content ID of the form |

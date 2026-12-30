@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.3] - 2026-12-31
+
+### Added
+
+- Screenshots (taken in Cohesivo / Ibexa 6) on every VitePress page:
+  Admin UI editing, frontend rendering, horizontal groups,
+  validation errors, and the Form Submissions admin.
+- "Security & Form Abuse Protection" documentation (`docs/security/`):
+  overview, CAPTCHA (local GD provider first, then Friendly Captcha /
+  Cap), rate limiting, honeypot, other protections, and a phased
+  development plan. All features are WIP / not yet implemented; the
+  section is kept out of the VitePress navigation until they ship.
+
+### Fixed
+
+- A Button field with an empty `form_builder_type` selection no
+  longer crashes form rendering with "Unknown error" — it falls back
+  to `SubmitType`, like a missing field.
+
 ## [2.7.2] - 2026-12-30
 
 ### Added

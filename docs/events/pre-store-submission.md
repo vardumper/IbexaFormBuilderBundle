@@ -10,6 +10,8 @@ suppresses storage.
 
 ## Available data
 
+
+
 | Method | Returns |
 |---|---|
 | `getSubmission()` | `FormSubmission` — the entity about to be stored (content ID, data, IP address, request URI, submitted-at timestamp) |

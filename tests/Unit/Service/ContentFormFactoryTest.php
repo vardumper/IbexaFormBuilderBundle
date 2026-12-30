@@ -688,6 +688,17 @@ it('determineTypeClass resolves form_builder_type selection to CheckboxType', fu
     expect($method->invoke($factory, $content))->toBe(\Symfony\Component\Form\Extension\Core\Type\CheckboxType::class);
 });
 
+it('determineTypeClass falls back to the content type when the type selection is empty', function (): void {
+    $contentInfo = new ContentInfo(['id' => 1, 'contentTypeId' => 1, 'name' => 'Test', 'sectionId' => 1, 'currentVersionNo' => 1, 'published' => true, 'ownerId' => 1, 'modificationDate' => new DateTimeImmutable(), 'publishedDate' => new DateTimeImmutable(), 'remoteId' => 'test', 'mainLanguageCode' => 'eng-GB', 'status' => ContentInfo::STATUS_PUBLISHED, 'isHidden' => false]);
+    $content = makeTestContent(makeTestContentType('form_builder_button', []), $contentInfo, [
+        makeTestField('form_builder_type', new SelectionValue([]), 'ezselection'),
+    ], []);
+
+    $method = new ReflectionMethod(makeContentFormFactory(), 'determineTypeClass');
+
+    expect($method->invoke(makeContentFormFactory(), $content))->toBe(\Symfony\Component\Form\Extension\Core\Type\SubmitType::class);
+});
+
 it('determineTypeClass maps image, month, week and datetime-local to TextType', function (string $type, int $index): void {
     $contentTypeService = testMock(ContentTypeService::class);
     $definition = testMock(FieldDefinition::class);

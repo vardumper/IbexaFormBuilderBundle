@@ -7,6 +7,9 @@ before anything is stored or emailed.
 
 ## How it works
 
+![A required field left empty on the frontend](/screenshots/frontend-validation-errors.png)
+
+
 1. When a form is submitted, `FormController::renderForm()` calls
    `$form->handleRequest($request)` and only proceeds when
    `$form->isValid()` is true. Invalid submissions are re-rendered with

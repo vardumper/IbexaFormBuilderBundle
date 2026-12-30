@@ -1,5 +1,7 @@
 # One long-lived branch per Ibexa major, newest green major as `main`
 
+![Forms container in the Admin UI](/screenshots/forms-container.png)
+
 See `IbexaAutomaticMigrationsBundle/docs/adr/0002-per-major-trees.md` for the
 shared decision. This bundle applies it as:
 

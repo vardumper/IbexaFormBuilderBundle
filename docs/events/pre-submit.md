@@ -10,6 +10,8 @@ submission.
 
 ## Available data
 
+
+
 | Method | Returns |
 |---|---|
 | `getContentId()` | `int` — content ID of the form |

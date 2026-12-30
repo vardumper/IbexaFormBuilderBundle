@@ -269,7 +269,9 @@ class ContentFormFactory
         $typeFieldValue = $content->getFieldValue('form_builder_type') ?? $content->getFieldValue('type');
         $selection = $typeFieldValue instanceof SelectionValue ? $typeFieldValue->selection : null;
 
-        if ($selection === null) {
+        // An empty selection (e.g. a Button with no type picked) falls back
+        // to the content-type default, like a missing field.
+        if ($selection === null || $selection === []) {
             $identifier = $content->contentType->identifier ?? null;
 
             return match ($identifier) {
@@ -288,7 +290,7 @@ class ContentFormFactory
         }
 
         if (!isset($selection[0])) {
-            throw new InvalidArgumentException('Unknown error.');
+            throw new InvalidArgumentException('Form field type is not specified.');
         }
 
         $fieldDefinition = $this->loadContentType((int) $content->contentInfo->contentTypeId)

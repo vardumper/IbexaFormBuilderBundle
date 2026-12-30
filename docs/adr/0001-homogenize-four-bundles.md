@@ -1,5 +1,7 @@
 # Homogenize the four Ibexa bundles against a per-dimension canonical standard
 
+![Forms container in the Admin UI](/screenshots/forms-container.png)
+
 See `IbexaAutomaticMigrationsBundle/docs/adr/0001-homogenize-four-bundles.md`
 for the shared decision. For this bundle the Phase 1 consequences are:
 

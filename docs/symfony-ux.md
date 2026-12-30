@@ -17,6 +17,9 @@ Sources: [Symfony UX Turbo](https://symfony.com/bundles/ux-turbo/current/index.h
 
 ## Turbo Drive
 
+![The bare form fragment that `render_form()` returns](/screenshots/frontend-form.png)
+
+
 Turbo Drive turns form submits into AJAX calls and replaces the page
 `<body>` with the response. `FormController` already speaks its
 protocol:

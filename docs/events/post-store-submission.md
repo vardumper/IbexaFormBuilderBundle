@@ -9,6 +9,8 @@ else — a CRM, a webhook, an analytics system.
 
 ## Available data
 
+
+
 | Method | Returns |
 |---|---|
 | `getSubmission()` | `FormSubmission` — the persisted entity, including its ID |

@@ -1,5 +1,7 @@
 # Custom editor design (field grouping)
 
+![Editing a Form in the Admin UI — the grouped field editor](/screenshots/form-edit.png)
+
 Status: implemented as a JS post-processing layer on `feature/field-editor-grouping`
 (ibexa-5). See `docs/form-field-grouping-plan.md` for the grouping decisions
 (D1–D10) and per-type tables.

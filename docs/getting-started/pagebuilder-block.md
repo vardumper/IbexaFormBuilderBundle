@@ -13,6 +13,9 @@ bundle simply doesn't add anything — everything else works as usual.
 
 ## Before you start
 
+![A published Form in the Admin UI](/screenshots/form-published.png)
+
+
 Build the form first. Create a **Form** content item (under the Forms
 container, or wherever you keep forms), add its fields, and set its
 submission action — see the [Introduction](/introduction) for the
