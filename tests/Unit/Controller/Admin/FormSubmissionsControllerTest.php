@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use Doctrine\ORM\EntityManagerInterface;
+use Ibexa\Contracts\Core\Repository\ContentService;
+use Ibexa\Contracts\Core\Repository\Values\Content\Search\SearchResult;
+use Ibexa\Contracts\Core\Repository\SearchService;
 use Doctrine\Persistence\ManagerRegistry;
 use Psr\Container\ContainerInterface as PsrContainerInterface;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -17,6 +20,14 @@ use Symfony\Component\Routing\RouterInterface;
 use Twig\Environment;
 use vardumper\IbexaFormBuilderBundle\Controller\Admin\FormSubmissionsController;
 use vardumper\IbexaFormBuilderBundle\Repository\FormSubmissionRepository;
+
+function makeSearchService(): SearchService
+{
+    $searchService = testMock(SearchService::class);
+    $searchService->method('findContent')->willReturn(new SearchResult(['searchHits' => [], 'totalCount' => 0]));
+
+    return $searchService;
+}
 
 function makeAdminContainer(): PsrContainerInterface
 {
@@ -55,7 +66,7 @@ it('viewAction throws a not found exception when the submission does not exist',
     $repository = testMock(FormSubmissionRepository::class);
     $repository->method('find')->willReturn(null);
 
-    $controller = new FormSubmissionsController($repository, testMock(EntityManagerInterface::class));
+    $controller = new FormSubmissionsController($repository, testMock(EntityManagerInterface::class), makeSearchService(), testMock(ContentService::class));
 
     expect(fn () => $controller->viewAction(999))->toThrow(NotFoundHttpException::class);
 });
@@ -64,7 +75,7 @@ it('deleteAction throws a not found exception when the submission does not exist
     $repository = testMock(FormSubmissionRepository::class);
     $repository->method('find')->willReturn(null);
 
-    $controller = new FormSubmissionsController($repository, testMock(EntityManagerInterface::class));
+    $controller = new FormSubmissionsController($repository, testMock(EntityManagerInterface::class), makeSearchService(), testMock(ContentService::class));
     $request = Request::create('/admin/form-submissions/999/delete', 'POST');
 
     expect(fn () => $controller->deleteAction($request, 999))->toThrow(NotFoundHttpException::class);
@@ -76,7 +87,7 @@ it('viewAction renders the submission view when the submission exists', function
     $repository = testMock(FormSubmissionRepository::class);
     $repository->method('find')->willReturn($submission);
 
-    $controller = new FormSubmissionsController($repository, testMock(EntityManagerInterface::class));
+    $controller = new FormSubmissionsController($repository, testMock(EntityManagerInterface::class), makeSearchService(), testMock(ContentService::class));
     $controller->setContainer(makeAdminContainer());
 
     $response = $controller->viewAction(1);
@@ -101,7 +112,7 @@ it('deleteAction removes the submission and redirects on success', function (): 
         $flushCalled = true;
     });
 
-    $controller = new FormSubmissionsController($repository, $em);
+    $controller = new FormSubmissionsController($repository, $em, makeSearchService(), testMock(ContentService::class));
     $controller->setContainer(makeAdminContainer());
 
     $request = Request::create('/admin/form-submissions/1/delete', 'POST');
@@ -112,13 +123,31 @@ it('deleteAction removes the submission and redirects on success', function (): 
         ->and($flushCalled)->toBeTrue();
 });
 
+it('flattenData produces one row per leaf field with humanized paths', function (): void {
+    $method = new ReflectionMethod(FormSubmissionsController::class, 'flattenData');
+
+    expect($method->invoke(null, [
+        'form' => [
+            'Step_3:_Review_and_Submit' => ['Order_Now' => 'Order Now'],
+            'tags' => ['a', 'b'],
+            'agree' => true,
+            'empty' => null,
+        ],
+    ]))->toBe([
+        ['label' => 'Form › Step 3: Review And Submit › Order Now', 'value' => 'Order Now'],
+        ['label' => 'Form › Tags', 'value' => 'a, b'],
+        ['label' => 'Form › Agree', 'value' => 'true'],
+        ['label' => 'Form › Empty', 'value' => '—'],
+    ]);
+});
+
 it('listAction renders the paginated list of submissions', function (): void {
     $em = sqliteEm();
     $registry = testMock(ManagerRegistry::class);
     $registry->method('getManagerForClass')->willReturn($em);
 
     $repository = new FormSubmissionRepository($registry);
-    $controller = new FormSubmissionsController($repository, $em);
+    $controller = new FormSubmissionsController($repository, $em, makeSearchService(), testMock(ContentService::class));
     $controller->setContainer(makeAdminContainer());
 
     $request = Request::create('/admin/form-submissions', 'GET');

@@ -46,7 +46,7 @@
                             <span class="ibexa-table__header-cell-text-wrapper">#</span>
                         </th>
                         <th class="ibexa-table__header-cell">
-                            <span class="ibexa-table__header-cell-text-wrapper">Form Content ID</span>
+                            <span class="ibexa-table__header-cell-text-wrapper">Form Name</span>
                         </th>
                         <th class="ibexa-table__header-cell">
                             <span class="ibexa-table__header-cell-text-wrapper">Submitted At</span>
@@ -66,7 +66,7 @@
                     {% for submission in submissions %}
                         <tr class="ibexa-table__row">
                             <td class="ibexa-table__cell">{{ submission.id }}</td>
-                            <td class="ibexa-table__cell">{{ submission.contentId }}</td>
+                            <td class="ibexa-table__cell">{{ formNames[submission.contentId] ?? ('#' ~ submission.contentId) }}</td>
                             <td class="ibexa-table__cell">{{ submission.submittedAt|date('Y-m-d H:i:s') }}</td>
                             <td class="ibexa-table__cell">{{ submission.ipAddress ?? '—' }}</td>
                             <td class="ibexa-table__cell fb-submission-preview" title="{{ submission.data|map((v, k) => k ~ ': ' ~ (v|fb_stringify))|join(' · ') }}">

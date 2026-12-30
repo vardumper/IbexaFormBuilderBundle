@@ -7,6 +7,10 @@ namespace vardumper\IbexaFormBuilderBundle\Controller\Admin;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Ibexa\Contracts\AdminUi\Controller\Controller;
+use Ibexa\Contracts\Core\Repository\ContentService;
+use Ibexa\Contracts\Core\Repository\SearchService;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -24,6 +28,8 @@ final class FormSubmissionsController extends Controller
     public function __construct(
         private readonly FormSubmissionRepository $repository,
         private readonly EntityManagerInterface $entityManager,
+        private readonly SearchService $searchService,
+        private readonly ContentService $contentService,
     ) {
     }
 
@@ -32,6 +38,7 @@ final class FormSubmissionsController extends Controller
     {
         $filterForm = $this->createForm(FormSubmissionFilterType::class, null, [
             'action' => $this->generateUrl('ibexa_form_builder.submissions_list'),
+            'form_choices' => $this->formChoices(),
         ]);
         $filterForm->handleRequest($request);
 
@@ -56,7 +63,26 @@ final class FormSubmissionsController extends Controller
         return $this->render('@VardumperIbexaFormBuilderBundle/admin/form_submissions/list.html.twig', [
             'submissions' => $pagerfanta,
             'filterForm' => $filterForm->createView(),
+            'formNames' => $this->formNames($pagerfanta),
         ]);
+    }
+
+    /** @return array<int, string> content ID => form name for the listed page */
+    private function formNames(Pagerfanta $pagerfanta): array
+    {
+        $names = [];
+        foreach ($pagerfanta->getCurrentPageResults() as $submission) {
+            $id = $submission->getContentId();
+            if (!\array_key_exists($id, $names)) {
+                try {
+                    $names[$id] = $this->contentService->loadContent($id)->getName() ?? ('#' . $id);
+                } catch (\Throwable) {
+                    $names[$id] = '#' . $id;
+                }
+            }
+        }
+
+        return $names;
     }
 
     #[Route('/{id}', name: 'submission_view', methods: ['GET'], requirements: ['id' => '\d+'])]
@@ -69,7 +95,64 @@ final class FormSubmissionsController extends Controller
 
         return $this->render('@VardumperIbexaFormBuilderBundle/admin/form_submissions/view.html.twig', [
             'submission' => $submission,
+            'dataRows' => self::flattenData($submission->getData()),
         ]);
+    }
+
+    /** @return array<string, int> form name => content ID, sorted by name */
+    private function formChoices(): array
+    {
+        $query = new Query();
+        $query->filter = new Criterion\ContentTypeIdentifier('form_builder_form');
+        $query->limit = 100;
+
+        $choices = [];
+        foreach ($this->searchService->findContent($query)->searchHits as $hit) {
+            $content = $hit->valueObject;
+            $choices[$content->getName() ?? ('#' . $content->id)] = $content->id;
+        }
+        \ksort($choices, SORT_FLAG_CASE);
+
+        return $choices;
+    }
+
+    /**
+     * Flatten nested submission data into one [label, value] row per
+     * leaf field, e.g. form > Step_3:_Review_and_Submit > Order_Now.
+     * Scalar lists (checkbox groups) stay on one row, joined by ", ".
+     *
+     * @param array<array-key, mixed> $data
+     * @return list<array{label: string, value: string}>
+     */
+    private static function flattenData(array $data, array $path = []): array
+    {
+        $rows = [];
+        foreach ($data as $key => $value) {
+            $segment = \is_int($key) ? null : \ucwords(\str_replace(['_', '-'], ' ', (string) $key));
+            $currentPath = $segment === null ? $path : [...$path, $segment];
+            if (\is_array($value) && $value !== [] && !\array_is_list($value)) {
+                $rows = [...$rows, ...self::flattenData($value, $currentPath)];
+                continue;
+            }
+            $rows[] = [
+                'label' => \implode(' › ', $currentPath),
+                'value' => self::stringifyLeaf($value),
+            ];
+        }
+
+        return $rows;
+    }
+
+    private static function stringifyLeaf(mixed $value): string
+    {
+        if (\is_array($value)) {
+            return \implode(', ', \array_map(static fn (mixed $item): string => self::stringifyLeaf($item), $value));
+        }
+        if (\is_bool($value)) {
+            return $value ? 'true' : 'false';
+        }
+
+        return $value === null || $value === '' ? '—' : (string) $value;
     }
 
     #[Route('/{id}/delete', name: 'submission_delete', methods: ['POST'], requirements: ['id' => '\d+'])]

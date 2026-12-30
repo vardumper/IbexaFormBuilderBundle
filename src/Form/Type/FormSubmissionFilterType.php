@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace vardumper\IbexaFormBuilderBundle\Form\Type;
 
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -16,10 +16,12 @@ final class FormSubmissionFilterType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('contentId', IntegerType::class, [
+            ->add('contentId', ChoiceType::class, [
                 'required' => false,
-                'label' => 'Form Content ID',
-                'attr' => ['placeholder' => 'All forms', 'class' => 'ibexa-form-control fb-filter__input', 'data-fb-filter-field' => 'contentId'],
+                'label' => 'Form',
+                'placeholder' => 'All forms',
+                'choices' => $options['form_choices'],
+                'attr' => ['class' => 'ibexa-form-control fb-filter__input', 'data-fb-filter-field' => 'contentId'],
             ])
             ->add('dateFrom', DateType::class, [
                 'required' => false,
@@ -41,6 +43,8 @@ final class FormSubmissionFilterType extends AbstractType
         $resolver->setDefaults([
             'method' => 'GET',
             'csrf_protection' => false,
+            /** @var array<string, int> form name => content ID */
+            'form_choices' => [],
         ]);
     }
 }
