@@ -44,3 +44,8 @@
     background-color: var(--ibexa-color-error, #c0392b) !important;
     color: #fff !important;
 }
+
+/* Space between the card headline and the metadata list. */
+.fb-submission-meta {
+    margin-top: 1rem;
+}
