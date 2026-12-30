@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.4] - 2026-12-30
+
+### Fixed
+
+- Page Builder block renamed to "Form Builder Form" and its icon
+  fixed: the thumbnail path lacked a leading slash, so the raw
+  `<use xlink:href>` resolved against the admin edit URL and 404d.
+- Front-end URLs of `form_builder_form` content (e.g.
+  `/forms/3-step-checkout`) rendered Ibexa's generic field dump.
+  A `content_view` full view now renders the actual form through
+  the normal `render_form` action, like the Page Builder block.
+
 ## [2.5.3] - 2026-12-30
 
 ### Fixed
