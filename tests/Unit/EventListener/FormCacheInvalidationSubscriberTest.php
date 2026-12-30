@@ -81,7 +81,7 @@ it('invalidates cache tag on publish version', function () {
 
     (new FormCacheInvalidationSubscriber($cache))->onPublishVersion($event);
 
-    expect($invalidated)->toBe(['form_42']);
+    expect($invalidated)->toBe(['form_42', 'forms']);
 });
 
 it('invalidates cache tag on delete content', function () {
@@ -99,5 +99,5 @@ it('invalidates cache tag on delete content', function () {
 
     (new FormCacheInvalidationSubscriber($cache))->onDeleteContent($event);
 
-    expect($invalidated)->toBe(['form_99']);
+    expect($invalidated)->toBe(['form_99', 'forms']);
 });

@@ -16,6 +16,7 @@
   via `core.hooksPath` (`composer run git-hooks-init`); the pre-commit hook needs a
   coverage driver, use `--no-verify` without one.
 - Stable tags are immutable on Packagist: fix a released version with a new patch tag.
+- Do not release code without explicit user confirmation.
 
 ## Releasing
 
