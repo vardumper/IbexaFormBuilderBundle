@@ -55,14 +55,15 @@ final class FormSubmissionsController extends Controller
             if (($dateToValue = $filterForm->get('dateTo')->getData()) instanceof \DateTimeInterface) {
                 $dateTo = DateTimeImmutable::createFromInterface($dateToValue)->setTime(23, 59, 59);
             }
+            $formName = $filterForm->getName();
             if ($contentId !== null) {
-                $filterQuery['form']['contentId'] = $contentId;
+                $filterQuery[$formName]['contentId'] = $contentId;
             }
             if ($dateFrom instanceof \DateTimeInterface) {
-                $filterQuery['form']['dateFrom'] = $dateFrom->format('Y-m-d');
+                $filterQuery[$formName]['dateFrom'] = $dateFrom->format('Y-m-d');
             }
             if ($dateToValue instanceof \DateTimeInterface) {
-                $filterQuery['form']['dateTo'] = $dateToValue->format('Y-m-d');
+                $filterQuery[$formName]['dateTo'] = $dateToValue->format('Y-m-d');
             }
         }
 
