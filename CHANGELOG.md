@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-30
+
+### Added
+
+- Form Submissions admin: sortable Form Name, Submitted At and IP
+  Address columns (click a header to toggle direction), and a Reset
+  button clearing the saved filter and sort state.
+- Guides in `docs/`: server-side validation (including required
+  checkboxes) and horizontal groups with sample CSS.
+
+### Fixed
+
+- Checkbox inputs now render as real checkboxes (`CheckboxType`)
+  instead of text inputs with an invalid `type="1"` attribute, and
+  their `value` is submitted correctly.
+- Publishing a child field now invalidates the parent form's cached
+  structure, so newly added fields appear immediately.
+- The front-end form view no longer hijacks the admin content view
+  when opening a form from the structure browser.
+- The Forms menu item stays a clickable link (Submissions is now a
+  sibling item, not a child).
+- The submissions route no longer carries a duplicate `/admin`
+  prefix.
+
 ## [1.7.0] - 2026-12-30
 
 ### Added
