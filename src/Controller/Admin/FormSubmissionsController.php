@@ -45,6 +45,8 @@ final class FormSubmissionsController extends Controller
         $contentId = null;
         $dateFrom = null;
         $dateTo = null;
+        /** Query params to carry into pagination links so paging keeps the filter. */
+        $filterQuery = [];
         if ($filterForm->isSubmitted() && $filterForm->isValid()) {
             $contentId = $filterForm->get('contentId')->getData();
             $dateFrom = $filterForm->get('dateFrom')->getData();
@@ -52,6 +54,15 @@ final class FormSubmissionsController extends Controller
             // "to" day is inclusive, so bound it to end-of-day.
             if (($dateToValue = $filterForm->get('dateTo')->getData()) instanceof \DateTimeInterface) {
                 $dateTo = DateTimeImmutable::createFromInterface($dateToValue)->setTime(23, 59, 59);
+            }
+            if ($contentId !== null) {
+                $filterQuery['form']['contentId'] = $contentId;
+            }
+            if ($dateFrom instanceof \DateTimeInterface) {
+                $filterQuery['form']['dateFrom'] = $dateFrom->format('Y-m-d');
+            }
+            if ($dateToValue instanceof \DateTimeInterface) {
+                $filterQuery['form']['dateTo'] = $dateToValue->format('Y-m-d');
             }
         }
 
@@ -64,6 +75,7 @@ final class FormSubmissionsController extends Controller
             'submissions' => $pagerfanta,
             'filterForm' => $filterForm->createView(),
             'formNames' => $this->formNames($pagerfanta),
+            'filterQuery' => $filterQuery,
         ]);
     }
 
