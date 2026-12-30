@@ -248,6 +248,23 @@ Or link directly via the registered route (`render_form`):
 ```
 where `{identifier}` is a numeric content/location ID or a form name.
 
+### `render()` vs `render_esi()`
+
+`render()` (and `render_form()`) renders the form as an **inline**
+subrequest: the form is part of the page response, so the cache headers
+the controller sets are discarded and the form is cached (or not) with
+the page. `render_esi()` renders it as a separate ESI fragment, so those
+headers take effect on their own: `s-maxage=3600`, `must-revalidate`,
+and `Last-Modified` taken from the form's modification date — an
+unchanged form returns `304 Not Modified` and a changed form is
+revalidated independently of the surrounding page. Use `render_esi()`
+when embedding a form in a cached page; it requires ESI to be enabled
+on your stack.
+
+```twig
+{{ render_esi(controller('vardumper\\IbexaFormBuilderBundle\\Controller\\FormController::renderForm', { contentId: 54 })) }}
+```
+
 ## Submission Handling
 
 Set the **Submission Action** (`form_builder_submission_action`) field on
