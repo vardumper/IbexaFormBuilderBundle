@@ -32,8 +32,10 @@
 }
 /* Date inputs render as plain Bootstrap form-controls (38px); match
    the 48px height of the Ibexa dropdown and submit button. */
+/* Date inputs render as plain Bootstrap form-controls; match the
+   40px height of the ids-dropdown and ids-btn controls. */
 .fb-filter .fb-filter__input[type="date"] {
-    height: 48px;
+    height: 40px;
 }
 .fb-submission-preview {
     max-width: 24rem;
