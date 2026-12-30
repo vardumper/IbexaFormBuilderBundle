@@ -106,7 +106,7 @@
                 <ul class="pagination">
                     {% if submissions.hasPreviousPage %}
                         <li class="page-item">
-                            <a class="page-link" href="{{ path('ibexa_form_builder.submissions_list', {'page': submissions.previousPage}) }}">‹</a>
+                            <a class="page-link" href="{{ path('ibexa_form_builder.submissions_list', filterQuery|merge({'page': submissions.previousPage})) }}">‹</a>
                         </li>
                     {% endif %}
                     <li class="page-item disabled">
@@ -114,7 +114,7 @@
                     </li>
                     {% if submissions.hasNextPage %}
                         <li class="page-item">
-                            <a class="page-link" href="{{ path('ibexa_form_builder.submissions_list', {'page': submissions.nextPage}) }}">›</a>
+                            <a class="page-link" href="{{ path('ibexa_form_builder.submissions_list', filterQuery|merge({'page': submissions.nextPage})) }}">›</a>
                         </li>
                     {% endif %}
                 </ul>
