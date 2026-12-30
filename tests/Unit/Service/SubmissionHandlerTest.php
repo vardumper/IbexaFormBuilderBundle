@@ -114,6 +114,28 @@ it('strips Symfony internal fields before dispatching PostSubmitEvent', function
     expect($capturedData)->toBe(['name' => 'Alice']);
 });
 
+it('strips _token nested under the form name before dispatching PostSubmitEvent', function () {
+    $capturedData = null;
+    $dispatcher = testMock(EventDispatcherInterface::class);
+    $dispatcher->method('dispatch')->willReturnCallback(function (object $event) use (&$capturedData) {
+        if ($event instanceof PostSubmitEvent) {
+            $capturedData = $event->getData();
+        }
+
+        return $event;
+    });
+
+    makeHandler(makeContent('store'), $dispatcher)->handle(1, [
+        'form' => [
+            'Step_1' => ['name' => 'Alice', '_token' => 'nested'],
+            '_token' => 'xyz',
+        ],
+        '_token' => 'top',
+    ], null);
+
+    expect($capturedData)->toBe(['form' => ['Step_1' => ['name' => 'Alice']]]);
+});
+
 it('passes submissionAction to PostSubmitEvent', function () {
     $capturedAction = 'not-set';
     $dispatcher = testMock(EventDispatcherInterface::class);

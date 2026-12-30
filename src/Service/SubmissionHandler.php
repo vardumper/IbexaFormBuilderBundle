@@ -28,11 +28,10 @@ class SubmissionHandler
             }
         }
 
-        $cleanData = \array_filter(
-            $postData,
-            static fn (string $key) => !\str_starts_with($key, '_'),
-            ARRAY_FILTER_USE_KEY,
-        ); /** Strip Symfony internal fields. */
+        /** Strip Symfony internal fields (e.g. _token) at every nesting
+         *  level — submitted data is nested under the form name, so a
+         *  top-level filter alone would keep the CSRF token. */
+        $cleanData = self::stripInternalFields($postData);
 
         $preSubmit = new PreSubmitEvent($contentId, $cleanData, $ipAddress);
         $this->eventDispatcher->dispatch($preSubmit, FormBuilderEvents::PRE_SUBMIT);
@@ -45,5 +44,19 @@ class SubmissionHandler
             new PostSubmitEvent($contentId, $content, $preSubmit->getData(), $ipAddress, $submissionAction),
             FormBuilderEvents::POST_SUBMIT,
         );
+    }
+
+    /** @param array<array-key, mixed> $data */
+    private static function stripInternalFields(array $data): array
+    {
+        $clean = [];
+        foreach ($data as $key => $value) {
+            if (\is_string($key) && \str_starts_with($key, '_')) {
+                continue;
+            }
+            $clean[$key] = \is_array($value) ? self::stripInternalFields($value) : $value;
+        }
+
+        return $clean;
     }
 }
