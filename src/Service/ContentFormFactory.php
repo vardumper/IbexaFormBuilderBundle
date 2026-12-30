@@ -436,11 +436,18 @@ class ContentFormFactory
                 'label_wrap' => $fieldValue && ($options['row_attr']['data-label-wrap'] = true),
                 'label_after' => $fieldValue && ($options['row_attr']['data-label-after'] = true),
                 'placeholder' => !empty($fieldValue) && ($options['attr']['placeholder'] = $fieldValue),
-                'type' => !empty($fieldValue) && ($options['attr']['type'] = $fieldValue),
+                /** CheckboxType renders its own type="checkbox"; setting attr.type duplicates it. */
+                'type' => $typeClass !== FormType\CheckboxType::class && !empty($fieldValue) && ($options['attr']['type'] = $fieldValue),
                 /** Submit/Button types accept no `data` option; their value
-                 *  becomes the label via the fallback below instead. */
-                'value' => !$isButtonType && !empty($fieldValue) && ($options['data'] = $fieldValue),
-                'default_value' => !$isButtonType && !empty($fieldValue) && ($options['data'] = $fieldValue),
+                 *  becomes the label via the fallback below instead.
+                 *  CheckboxType expects boolean data, so its value becomes
+                 *  the input's value attribute instead. */
+                'value' => $typeClass === FormType\CheckboxType::class
+                    ? (!empty($fieldValue) && ($options['value'] = $fieldValue))
+                    : (!$isButtonType && !empty($fieldValue) && ($options['data'] = $fieldValue)),
+                'default_value' => $typeClass === FormType\CheckboxType::class
+                    ? (!empty($fieldValue) && ($options['value'] = $fieldValue))
+                    : (!$isButtonType && !empty($fieldValue) && ($options['data'] = $fieldValue)),
                 'required' => ($typeClass !== FormType\SubmitType::class && $typeClass !== FormType\ButtonType::class) && ($options['required'] = (bool) $fieldValue),
                 'disabled' => $options['disabled'] = (bool) $fieldValue,
                 'readonly' => $fieldValue && ($options['attr']['readonly'] = 'readonly'),
