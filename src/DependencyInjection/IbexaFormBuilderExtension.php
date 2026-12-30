@@ -26,6 +26,7 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
         $config = $this->processConfiguration($configuration, $configs);
 
         $container->setParameter('ibexa_form_builder.from_email', $config['from_email']);
+        $container->setParameter('ibexa_form_builder.render_form_as_content', $config['render_form_as_content']);
 
         $loader = new YamlFileLoader($container, new FileLocator(\dirname(__DIR__) . '/Resources/config'));
         $loader->load('services.yaml');

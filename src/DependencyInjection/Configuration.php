@@ -23,6 +23,10 @@ final class Configuration implements ConfigurationInterface
             ->min(1)
             ->info('Location ID of the "Forms" container linked from the Admin UI main menu. Only used when Ibexa\'s own FormBuilderBundle is not registered.')
             ->end()
+            ->booleanNode('render_form_as_content')
+            ->defaultTrue()
+            ->info('Render form_builder_form content as the actual form on front-end content URLs (e.g. /forms/<slug>). Set to false to keep forms embed-only via render_form() / the Page Builder block.')
+            ->end()
             ->end();
 
         return $treeBuilder;

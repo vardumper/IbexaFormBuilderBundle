@@ -16,6 +16,7 @@ final class PostSubmitEvent extends Event
         private readonly array $data,
         private readonly ?string $ipAddress,
         private readonly ?string $submissionAction,
+        private readonly ?string $requestUri = null,
     ) {
     }
 
@@ -42,5 +43,10 @@ final class PostSubmitEvent extends Event
     public function getSubmissionAction(): ?string
     {
         return $this->submissionAction;
+    }
+
+    public function getRequestUri(): ?string
+    {
+        return $this->requestUri;
     }
 }

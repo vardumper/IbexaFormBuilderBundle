@@ -57,6 +57,9 @@
                         </th>
                         {% endfor %}
                         <th class="ibexa-table__header-cell">
+                            <span class="ibexa-table__header-cell-text-wrapper">Request URI</span>
+                        </th>
+                        <th class="ibexa-table__header-cell">
                             <span class="ibexa-table__header-cell-text-wrapper">Submitted Data</span>
                         </th>
                         <th class="ibexa-table__header-cell">
@@ -71,6 +74,7 @@
                             <td class="ibexa-table__cell">{{ formNames[submission.contentId] ?? ('#' ~ submission.contentId) }}</td>
                             <td class="ibexa-table__cell">{{ submission.submittedAt|date('Y-m-d H:i:s') }}</td>
                             <td class="ibexa-table__cell">{{ submission.ipAddress ?? '—' }}</td>
+                            <td class="ibexa-table__cell">{{ submission.requestUri ?? '—' }}</td>
                             <td class="ibexa-table__cell fb-submission-preview" title="{{ submission.data|map((v, k) => k ~ ': ' ~ (v|fb_stringify))|join(' · ') }}">
                                 {%- set preview = submission.data|slice(0, 3) -%}
                                 {%- for key, value in preview -%}
@@ -93,7 +97,7 @@
                         </tr>
                     {% else %}
                         <tr class="ibexa-table__row">
-                            <td class="ibexa-table__empty-table-cell" colspan="6">
+                            <td class="ibexa-table__empty-table-cell" colspan="7">
                                 <img class="ibexa-table__empty-table-image" src="{{ asset('bundles/ibexaadminui/img/ibexa-empty-table.svg') }}" alt="Table is empty">
                                 <div class="ibexa-table__empty-table-text">No submissions found.</div>
                             </td>

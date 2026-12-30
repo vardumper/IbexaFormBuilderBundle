@@ -22,6 +22,7 @@ final class FormContentViewListener implements EventSubscriberInterface
 {
     public function __construct(
         private readonly RequestStack $requestStack,
+        private readonly bool $renderFormAsContent = true,
     ) {
     }
 
@@ -34,6 +35,10 @@ final class FormContentViewListener implements EventSubscriberInterface
 
     public function onPreContentView(PreContentViewEvent $event): void
     {
+        if (!$this->renderFormAsContent) {
+            return;
+        }
+
         $view = $event->getContentView();
         if ($view->getViewType() !== 'full' || !$view->hasParameter('content')) {
             return;

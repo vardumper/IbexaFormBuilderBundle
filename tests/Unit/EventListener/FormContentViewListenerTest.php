@@ -36,7 +36,7 @@ function makeFormViewFor(string $contentTypeIdentifier, string $viewType = 'full
     return $view;
 }
 
-function makeFormListenerForGroup(?string $group): FormContentViewListener
+function makeFormListenerForGroup(?string $group, bool $renderFormAsContent = true): FormContentViewListener
 {
     $stack = new RequestStack();
     if ($group !== null) {
@@ -45,7 +45,7 @@ function makeFormListenerForGroup(?string $group): FormContentViewListener
         $stack->push($request);
     }
 
-    return new FormContentViewListener($stack);
+    return new FormContentViewListener($stack, $renderFormAsContent);
 }
 
 it('swaps the template for form_builder_form outside the admin group', function (): void {
@@ -55,6 +55,15 @@ it('swaps the template for form_builder_form outside the admin group', function 
     makeFormListenerForGroup('site_group')->onPreContentView(new PreContentViewEvent($view));
 
     expect($view->getTemplateIdentifier())->toBe('@VardumperIbexaFormBuilderBundle/content/full.html.twig');
+});
+
+it('leaves the content view untouched when render_form_as_content is disabled', function (): void {
+    $view = makeFormViewFor('form_builder_form');
+    $view->setTemplateIdentifier('@ibexadesign/content/full.html.twig');
+
+    makeFormListenerForGroup('site_group', false)->onPreContentView(new PreContentViewEvent($view));
+
+    expect($view->getTemplateIdentifier())->toBe('@ibexadesign/content/full.html.twig');
 });
 
 it('leaves the admin content view untouched in admin_group', function (): void {

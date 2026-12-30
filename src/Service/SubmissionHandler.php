@@ -16,7 +16,7 @@ class SubmissionHandler
     ) {
     }
 
-    public function handle(int $contentId, array $postData, ?string $ipAddress): void
+    public function handle(int $contentId, array $postData, ?string $ipAddress, ?string $requestUri = null): void
     {
         $content = $this->contentService->loadContent($contentId);
 
@@ -33,7 +33,7 @@ class SubmissionHandler
          *  top-level filter alone would keep the CSRF token. */
         $cleanData = self::stripInternalFields($postData);
 
-        $preSubmit = new PreSubmitEvent($contentId, $cleanData, $ipAddress);
+        $preSubmit = new PreSubmitEvent($contentId, $cleanData, $ipAddress, $requestUri);
         $this->eventDispatcher->dispatch($preSubmit, FormBuilderEvents::PRE_SUBMIT);
 
         if ($preSubmit->isCancelled()) {
@@ -41,7 +41,7 @@ class SubmissionHandler
         }
 
         $this->eventDispatcher->dispatch(
-            new PostSubmitEvent($contentId, $content, $preSubmit->getData(), $ipAddress, $submissionAction),
+            new PostSubmitEvent($contentId, $content, $preSubmit->getData(), $ipAddress, $submissionAction, $requestUri),
             FormBuilderEvents::POST_SUBMIT,
         );
     }

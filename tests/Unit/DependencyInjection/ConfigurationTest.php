@@ -34,6 +34,18 @@ it('rejects a non-positive forms_location_id', function () {
     $processor->processConfiguration(new Configuration(), [['forms_location_id' => 0]]);
 })->throws(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
 
+it('renders forms as content by default', function () {
+    $processor = new Processor();
+    $config = $processor->processConfiguration(new Configuration(), [[]]);
+    expect($config['render_form_as_content'])->toBeTrue();
+});
+
+it('accepts disabling front-end rendering of forms as content', function () {
+    $processor = new Processor();
+    $config = $processor->processConfiguration(new Configuration(), [['render_form_as_content' => false]]);
+    expect($config['render_form_as_content'])->toBeFalse();
+});
+
 it('last config wins on multi-config merge', function () {
     $processor = new Processor();
     $config = $processor->processConfiguration(new Configuration(), [

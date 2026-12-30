@@ -4,3 +4,11 @@
 /coverage-report/
 cghooks.lock
 /.dsh
+
+# VitePress (docs)
+/node_modules/
+.yarn/*
+!.yarn/releases
+!.yarn/plugins
+docs/.vitepress/cache/
+docs/.vitepress/dist/

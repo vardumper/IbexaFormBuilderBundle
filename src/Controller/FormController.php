@@ -153,7 +153,7 @@ final class FormController extends AbstractController
             $this->eventDispatcher->dispatch($preValidation, FormBuilderEvents::PRE_VALIDATION);
 
             if (!$preValidation->isCancelled() && $form->isValid()) {
-                $this->submissionHandler->handle($contentId, $request->request->all(), $request->getClientIp());
+                $this->submissionHandler->handle($contentId, $request->request->all(), $request->getClientIp(), $request->getRequestUri());
                 $this->addFlash('success', 'Your submission has been received. Thank you!');
 
                 return $this->redirectToRoute('render_form', ['identifier' => $identifier ?? (string) $contentId]);

@@ -27,12 +27,14 @@ class FormSubmission
         private array $data,
         #[ORM\Column(length: 45, nullable: true)]
         private ?string $ipAddress,
+        #[ORM\Column(length: 2048, nullable: true)]
+        private ?string $requestUri,
     ) {
     }
 
-    public static function create(int $contentId, array $data, ?string $ipAddress = null): self
+    public static function create(int $contentId, array $data, ?string $ipAddress = null, ?string $requestUri = null): self
     {
-        return new self($contentId, new DateTimeImmutable(), $data, $ipAddress);
+        return new self($contentId, new DateTimeImmutable(), $data, $ipAddress, $requestUri);
     }
 
     public function getId(): ?int
@@ -58,5 +60,10 @@ class FormSubmission
     public function getIpAddress(): ?string
     {
         return $this->ipAddress;
+    }
+
+    public function getRequestUri(): ?string
+    {
+        return $this->requestUri;
     }
 }

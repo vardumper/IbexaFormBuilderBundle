@@ -27,7 +27,7 @@ final class StoreSubmissionListener
             return;
         }
 
-        $submission = FormSubmission::create($event->getContentId(), $event->getData(), $event->getIpAddress());
+        $submission = FormSubmission::create($event->getContentId(), $event->getData(), $event->getIpAddress(), $event->getRequestUri());
         $preStore = new PreStoreSubmissionEvent($submission);
         $this->eventDispatcher->dispatch($preStore, FormBuilderEvents::PRE_STORE_SUBMISSION);
 

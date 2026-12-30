@@ -79,6 +79,18 @@ it('PreSubmitEvent accepts null ipAddress', function () {
     expect($event->getIpAddress())->toBeNull();
 });
 
+it('PreSubmitEvent exposes the request URI', function () {
+    $event = new PreSubmitEvent(1, [], null, '/form/54');
+
+    expect($event->getRequestUri())->toBe('/form/54');
+});
+
+it('PreSubmitEvent request URI is null by default', function () {
+    $event = new PreSubmitEvent(1, [], null);
+
+    expect($event->getRequestUri())->toBeNull();
+});
+
 // PreStoreSubmissionEvent
 
 it('PreStoreSubmissionEvent exposes the submission entity', function () {
@@ -146,6 +158,12 @@ it('PostSubmitEvent allows null ipAddress and submissionAction', function () {
 
     expect($event->getIpAddress())->toBeNull()
         ->and($event->getSubmissionAction())->toBeNull();
+});
+
+it('PostSubmitEvent exposes the request URI', function () {
+    $event = new PostSubmitEvent(1, testMock(Content::class), [], null, 'store', '/forms/contact');
+
+    expect($event->getRequestUri())->toBe('/forms/contact');
 });
 
 it('PostSubmitEvent is not cancellable', function () {

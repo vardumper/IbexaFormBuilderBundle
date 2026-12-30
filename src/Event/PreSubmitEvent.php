@@ -11,6 +11,7 @@ final class PreSubmitEvent extends AbstractCancellableEvent
         private readonly int $contentId,
         private array $data,
         private readonly ?string $ipAddress,
+        private readonly ?string $requestUri = null,
     ) {
     }
 
@@ -34,5 +35,10 @@ final class PreSubmitEvent extends AbstractCancellableEvent
     public function getIpAddress(): ?string
     {
         return $this->ipAddress;
+    }
+
+    public function getRequestUri(): ?string
+    {
+        return $this->requestUri;
     }
 }

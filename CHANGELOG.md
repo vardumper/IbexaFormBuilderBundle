@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Stored form submissions now record the `REQUEST_URI` the form was
+  submitted from (including the query string) in a new nullable
+  `request_uri` column on the `form_submission` table, shown in the
+  Form Submissions admin list and detail view. New migration
+  `Version20261230120000`; existing installs pick it up via
+  `doctrine:migrations:migrate`.
+- `vardumper_ibexa_form_builder.render_form_as_content` config option
+  (default `true`): set it to `false` to stop rendering forms on their
+  front-end content URL and only embed them via `render_form()` or the
+  Page Builder block.
+
 ## [2.7.0] - 2026-12-30
 
 ### Added
