@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.2] - 2026-12-30
+
+### Fixed
+
+- Opening a dropdown (e.g. Submission Action) in the content editor
+  wiped all form elements from the page: `groupRows()` removed the
+  existing layout wrapper before capturing the insertion anchor, so
+  re-grouping threw `NotFoundError` after detaching every row.
+  The anchor is now captured before removal, with a fallback append
+  when the anchor is stale. Verified with Playwright against
+  `ibexa5-experience`.
+
 ## [2.5.0] - 2026-12-30
 
 ### Added
