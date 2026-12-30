@@ -74,6 +74,21 @@ it('prepend() registers doctrine ORM attribute mapping for IbexaFormBuilder', fu
         ->and($mappings['IbexaFormBuilder']['alias'])->toBe('IbexaFormBuilder');
 });
 
+it('prepend() registers a front-end full view rendering the form', function () {
+    $container = new ContainerBuilder();
+    (new IbexaFormBuilderExtension())->prepend($container);
+
+    $view = null;
+    foreach ($container->getExtensionConfig('ibexa') as $config) {
+        $view ??= $config['system']['default']['content_view']['full']['form_builder_form'] ?? null;
+    }
+
+    expect($view['template'])
+        ->toBe('@VardumperIbexaFormBuilderBundle/content/full.html.twig')
+        ->and($view['match'])
+        ->toBe(['\Ibexa\Core\MVC\Symfony\Matcher\ContentBased\Identifier\ContentType' => ['form_builder_form']]);
+});
+
 it('prepend() registers a Page Builder block for form_builder_form', function () {
     $container = new ContainerBuilder();
     (new IbexaFormBuilderExtension())->prepend($container);
@@ -82,6 +97,8 @@ it('prepend() registers a Page Builder block for form_builder_form', function ()
     $blocks = array_merge(...array_column($configs, 'blocks'));
 
     expect($blocks)->toHaveKey('form_builder_form')
+        ->and($blocks['form_builder_form']['name'])->toBe('Form Builder Form')
+        ->and($blocks['form_builder_form']['thumbnail'])->toBe('/bundles/vardumperibexaformbuilder/icons/icons-sprite.svg#form')
         ->and($blocks['form_builder_form']['attributes']['contentId']['type'])->toBe('embed')
         ->and($blocks['form_builder_form']['attributes']['contentId']['options']['udw_config_name'])->toBe('form_builder_form')
         ->and($blocks['form_builder_form']['views']['default']['template'])->toBe('@VardumperIbexaFormBuilderBundle/page_builder/form_builder_form.html.twig');

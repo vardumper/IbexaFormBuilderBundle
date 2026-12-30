@@ -144,5 +144,13 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
         $udwFile = \dirname(__DIR__) . '/Resources/config/universal_discovery_widget.yaml';
         $container->prependExtensionConfig('ibexa', Yaml::parseFile($udwFile));
         $container->addResource(new FileResource($udwFile));
+
+        // Front-end view for form_builder_form content: render the
+        // actual form on its URL alias instead of the generic field
+        // dump. Prepended (not loaded) so it merges with the theme's
+        // content_view definitions.
+        $viewsFile = \dirname(__DIR__) . '/Resources/config/views.yaml';
+        $container->prependExtensionConfig('ibexa', Yaml::parseFile($viewsFile));
+        $container->addResource(new FileResource($viewsFile));
     }
 }

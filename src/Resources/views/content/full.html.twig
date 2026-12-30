@@ -1,0 +1,5 @@
+{# Front-end view for form_builder_form content (e.g. /forms/<slug>):
+   render the actual form through the normal render_form action, the
+   same way the Page Builder block does, instead of Ibexa's generic
+   field dump. #}
+{{ render(controller('vardumper\\IbexaFormBuilderBundle\\Controller\\FormController::renderForm', { identifier: content.id })) }}

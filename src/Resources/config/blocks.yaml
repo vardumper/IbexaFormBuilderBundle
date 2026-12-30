@@ -1,7 +1,10 @@
 blocks:
     form_builder_form:
-        name: Form Builder form
-        thumbnail: 'bundles/vardumperibexaformbuilder/icons/icons-sprite.svg#form'
+        name: Form Builder Form
+        # Leading slash is required: the Page Builder block picker inserts
+        # the thumbnail raw into <use xlink:href>, so a relative path
+        # resolves against the admin edit URL and 404s.
+        thumbnail: '/bundles/vardumperibexaformbuilder/icons/icons-sprite.svg#form'
         views:
             default: { name: 'Default block layout', template: '@VardumperIbexaFormBuilderBundle/page_builder/form_builder_form.html.twig' }
         attributes:
