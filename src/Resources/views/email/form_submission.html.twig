@@ -25,7 +25,7 @@
             {% for key, value in data %}
                 <tr>
                     <td>{{ key|replace({'_': ' '})|title }}</td>
-                    <td>{{ value is iterable ? value|join(', ') : value }}</td>
+                    <td>{{ value|fb_stringify }}</td>
                 </tr>
             {% endfor %}
         </tbody>

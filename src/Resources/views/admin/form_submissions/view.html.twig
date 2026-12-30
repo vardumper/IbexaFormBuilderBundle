@@ -43,7 +43,7 @@
                 {% for key, value in submission.data %}
                     <tr>
                         <td class="fw-semibold">{{ key|replace({'_': ' '})|title }}</td>
-                        <td>{{ value is iterable ? (value|map(v => v is iterable ? v|json_encode : v)|join(', ')) : value }}</td>
+                        <td>{{ value|fb_stringify }}</td>
                     </tr>
                 {% else %}
                     <tr><td colspan="2" class="text-muted">No data recorded.</td></tr>
