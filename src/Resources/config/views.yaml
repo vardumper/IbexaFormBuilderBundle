@@ -1,0 +1,9 @@
+system:
+    default:
+        content_view:
+            full:
+                form_builder_form:
+                    template: '@VardumperIbexaFormBuilderBundle/content/full.html.twig'
+                    match:
+                        \Ibexa\Core\MVC\Symfony\Matcher\ContentBased\Identifier\ContentType:
+                            - form_builder_form
