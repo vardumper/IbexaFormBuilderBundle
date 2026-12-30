@@ -24,6 +24,23 @@ it('registers the render_form function as html-safe', function (): void {
         ->and($functions[0]->getSafe(new \Twig\Node\TextNode('x', 1)))->toBe(['html']);
 });
 
+it('registers the fb_stringify filter', function (): void {
+    $filters = makeFormExtension()->getFilters();
+
+    expect($filters)->toHaveCount(1)
+        ->and($filters[0]->getName())->toBe('fb_stringify');
+});
+
+it('stringify flattens nested submission values without array-to-string errors', function (): void {
+    expect(FormExtension::stringify('plain'))->toBe('plain')
+        ->and(FormExtension::stringify(['a', 'b']))->toBe('a, b')
+        ->and(FormExtension::stringify(['street' => 'Main 1', 'city' => 'Berlin']))->toBe('street: Main 1, city: Berlin')
+        ->and(FormExtension::stringify(['Step_1' => ['name' => 'Erik', 'tags' => ['x', 'y']]]))->toBe('Step_1: name: Erik, tags: x, y')
+        ->and(FormExtension::stringify(true))->toBe('true')
+        ->and(FormExtension::stringify(null))->toBe('')
+        ->and(FormExtension::stringify(42))->toBe('42');
+});
+
 it('renderForm throws an exception when no identifier is provided', function (): void {
     $extension = makeFormExtension();
 

@@ -69,10 +69,11 @@
                             <td class="ibexa-table__cell">{{ submission.contentId }}</td>
                             <td class="ibexa-table__cell">{{ submission.submittedAt|date('Y-m-d H:i:s') }}</td>
                             <td class="ibexa-table__cell">{{ submission.ipAddress ?? '—' }}</td>
-                            <td class="ibexa-table__cell fb-submission-preview" title="{{ submission.data|map((v, k) => k ~ ': ' ~ (v is iterable ? v|join(', ') : v))|join(' · ') }}">
+                            <td class="ibexa-table__cell fb-submission-preview" title="{{ submission.data|map((v, k) => k ~ ': ' ~ (v|fb_stringify))|join(' · ') }}">
                                 {%- set preview = submission.data|slice(0, 3) -%}
                                 {%- for key, value in preview -%}
-                                    <span>{{ key|replace({'_': ' '})|title }}: {{ value is iterable ? value|join(', ') : value|default('—')|slice(0, 40) }}{% if value|length > 40 %}…{% endif %}</span>{% if not loop.last %} · {% endif %}
+                                    {%- set rendered = value|fb_stringify -%}
+                                    <span>{{ key|replace({'_': ' '})|title }}: {{ rendered|default('—')|slice(0, 40) }}{% if rendered|length > 40 %}…{% endif %}</span>{% if not loop.last %} · {% endif %}
                                 {%- else -%}—{%- endfor -%}
                                 {%- if submission.data|length > 3 -%}<span class="fb-submission-preview__more"> +{{ submission.data|length - 3 }} more</span>{%- endif -%}
                             </td>

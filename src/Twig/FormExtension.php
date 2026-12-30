@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use Symfony\Component\HttpKernel\Controller\ControllerReference;
 use Symfony\Component\HttpKernel\Fragment\FragmentHandler;
 use Twig\Extension\AbstractExtension;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 use vardumper\IbexaFormBuilderBundle\Controller\FormController;
 
@@ -33,6 +34,38 @@ final class FormExtension extends AbstractExtension
         return [
             new TwigFunction('render_form', $this->renderForm(...), ['is_safe' => ['html']]),
         ];
+    }
+
+    public function getFilters(): array
+    {
+        return [
+            new TwigFilter('fb_stringify', self::stringify(...)),
+        ];
+    }
+
+    /**
+     * Recursively flatten a submitted value to a display string.
+     * Submission data can nest (multi-step / repeated / grouped
+     * fields), and Twig's join() throws "Array to string conversion"
+     * on nested arrays.
+     */
+    public static function stringify(mixed $value): string
+    {
+        if (\is_array($value)) {
+            $parts = [];
+            foreach ($value as $key => $item) {
+                $rendered = self::stringify($item);
+                $parts[] = \is_int($key) ? $rendered : $key . ': ' . $rendered;
+            }
+
+            return \implode(', ', $parts);
+        }
+
+        if (\is_bool($value)) {
+            return $value ? 'true' : 'false';
+        }
+
+        return $value === null ? '' : (string) $value;
     }
 
     /**
