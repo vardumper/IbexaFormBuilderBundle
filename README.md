@@ -21,13 +21,13 @@
     <img src="https://raw.githubusercontent.com/vardumper/IbexaFormBuilderBundle/refs/heads/main/coverage.svg" alt="Code Coverage" />
     <img src="src/Resources/badges/ibexa-5.svg" alt="Ibexa 5.x" />
 </p>
-Standalone Ibexa DXP bundle for rendering frontend-facing forms managed as Ibexa content. Forms are modelled as a content type tree — each field (input, textarea, select, choice, fieldset, horizontal group, button) is a separate content item nested under a form content item. Submissions are stored in a dedicated database table and/or delivered via email.
+Standalone Ibexa DXP bundle for rendering frontend-facing forms managed as Ibexa content. Forms are modelled as a content type tree — each field (input, textarea, select, option, optgroup, fieldset, horizontal group, button, datalist, output, progress, meter) is a separate content item nested under a form content item. Submissions are stored in a dedicated database table and/or delivered via email.
 
 ## Requirements
 
-* **Ibexa 5 line (`^1.1.0`)**: Ibexa DXP `^5.0`, PHP `>=8.3`, Symfony `^7.4`
+* **Ibexa 5 line (`^1.3.0`)**: Ibexa DXP `^5.0`, PHP `>=8.3`, Symfony `^7.4`
 * Doctrine ORM `^2.11` or `^3.0`
-* Ibexa 6 support lives on the `ibexa-6` branch (`^2.0.0`): Ibexa DXP `^6.0`, PHP `>=8.5`, Symfony `^8.1`
+* Ibexa 6 support lives on the `ibexa-6` branch (`^2.2.0`): Ibexa DXP `^6.0`, PHP `>=8.5`, Symfony `^8.1`
 
 ## Features
 
@@ -104,7 +104,7 @@ location ID differs from the default (55), point the bundle config at it:
 ```yaml
 # config/packages/vardumper_ibexa_form_builder.yaml
 vardumper_ibexa_form_builder:
-    forms_location_id: 54
+    forms_location_id: 56 # the ID printed by the command above
 ```
 
 ---
@@ -123,6 +123,9 @@ return [
 
 ### Register the Doctrine ORM mapping
 
+> Note: the extension already prepends this mapping, so this step is only
+> needed if you removed that prepend; it is harmless to keep both.
+
 ```yaml
 # config/packages/ibexa_form_builder.yaml
 doctrine:
@@ -136,6 +139,12 @@ doctrine:
                 alias: IbexaFormBuilder
 ```
 
+### Register the admin-ui config
+
+Copy `flex/recipe/config/packages/ibexa_form_builder_admin_ui.yaml` from
+the bundle to `config/packages/ibexa_form_builder_admin_ui.yaml`. It wires
+the horizontal-group content view to the bundle's template.
+
 ### Register the routes
 
 ```yaml
@@ -146,7 +155,8 @@ ibexa_form_builder_routes:
 
 ### Run the migration
 
-Create the `form_submission` table manually or copy the migration from the bundle and run it:
+Copy the migration from `flex/recipe/migrations/` in the bundle to your
+`migrations/` directory and run it (or create the table manually):
 
 ```sql
 CREATE TABLE form_submission (
@@ -169,28 +179,38 @@ bin/console doctrine:migrations:migrate
 bin/console ibexa:form-builder:install-content-types
 ```
 
+### Create the Forms container (only without Ibexa's own Form Builder)
+
+See step 4 above.
 </details>
 
 ## Configuration
 
 ```yaml
-# config/packages/ibexa_form_builder.yaml
-ibexa_form_builder:
+# config/packages/vardumper_ibexa_form_builder.yaml
+vardumper_ibexa_form_builder:
     from_email: 'no-reply@example.com'   # sender address for notification emails
     forms_location_id: 55                # location ID of the "Forms" container (only used without Ibexa's own Form Builder)
 ```
+
+The config key is `vardumper_ibexa_form_builder` (the extension alias);
+`ibexa_form_builder:` is not recognised. Both options are optional and
+default to `''` and `55` respectively.
 
 ## Console Commands
 
 | Command | Description |
 |---|---|
-| `ibexa:form-builder:install-content-types` | Creates or updates the content types required by the bundle (`form`, `input`, `textarea`, `select`, `option`, `fieldset`, `horizontal_group`, `button`, `choice`) |
+| `ibexa:form-builder:install-content-types` | Creates or updates the content types required by the bundle (`form`, `input`, `textarea`, `select`, `option`, `optgroup`, `fieldset`, `horizontal_group`, `button`, `datalist`, `output`, `progress`, `meter`) — all installed as `form_builder_*` |
 | `ibexa:form-builder:sync-order` | Retroactively syncs the `form_builder_order` field value → location priority so the admin sub-item list reflects the intended field order |
 | `vardumper:form-builder:create-forms-container` | Creates a "Forms" container under the content tree root (only needed without Ibexa's own Form Builder, for the main-menu "Forms" item) |
 
 ## Rendering a Form
 
-Use any of the three identifiers to render a form from a controller or template:
+Pass **exactly one** identifier — `contentId`, `locationId` or `formName` —
+to `FormController::renderForm()`. Numeric identifiers try a content ID
+first, then fall back to a location ID; non-numeric identifiers are
+matched against the form's `form_builder_name` field.
 
 ```php
 // by content ID
@@ -198,41 +218,64 @@ $this->forward('vardumper\IbexaFormBuilderBundle\Controller\FormController::rend
     'contentId' => 123,
 ]);
 ```
-You can render a form by passing its content ID, location ID or Form name:
+
 ```twig
 {{ render(controller('vardumper\\IbexaFormBuilderBundle\\Controller\\FormController::renderForm', { contentId: 54 })) }}
 {{ render(controller('vardumper\\IbexaFormBuilderBundle\\Controller\\FormController::renderForm', { locationId: 56 })) }}
 {{ render(controller('vardumper\\IbexaFormBuilderBundle\\Controller\\FormController::renderForm', { formName: 'Search Form' })) }}
 ```
-Or link directly via the registered route:
+Or link directly via the registered route (`render_form`):
 
 ```
 /form/{identifier}
 ```
+where `{identifier}` is a numeric content/location ID or a form name.
 
 ## Submission Handling
 
-Set the `submission_action` field on your form content item to one of:
+Set the **Submission Action** (`form_builder_submission_action`) field on
+your form content item to one of:
 
 | Value | Behaviour |
 |---|---|
 | `store` | Saves the submission to the `form_submission` database table |
-| `email` | Sends a notification email (requires `notification_email` field to be filled) |
+| `email` | Sends a notification email (requires `form_builder_notification_email` to be filled) |
 | `both` | Stores the submission and sends the email |
+| *(unset)* | Stores the submission (same as `store`) |
 
 Email fields on the form content item:
 
 | Field | Description |
 |---|---|
-| `notification_email` | To address |
-| `notification_email_cc` | CC address (optional) |
-| `notification_email_bcc` | BCC address (optional) |
-| `email_subject` | Email subject line (optional) |
+| `form_builder_notification_email` | To address |
+| `form_builder_notification_email_cc` | CC address (optional) |
+| `form_builder_notification_email_bcc` | BCC address (optional) |
+| `form_builder_email_subject` | Email subject line (optional, defaults to "New form submission") |
+
+If the To address is empty, the email is silently skipped.
 
 
 ## Extending the Form Theme and Templates
 
+The bundle renders forms with
+`@VardumperIbexaFormBuilderBundle/form_themes/custom_form_theme.html.twig`.
+Apply it per form or globally:
 
+```twig
+{% form_theme form '@VardumperIbexaFormBuilderBundle/form_themes/custom_form_theme.html.twig' %}
+```
+
+```yaml
+# config/packages/twig.yaml
+twig:
+    form_themes:
+        - '@VardumperIbexaFormBuilderBundle/form_themes/custom_form_theme.html.twig'
+```
+
+Override individual blocks (`text_widget`, `textarea_widget`,
+`choice_widget`, `form_row`, …) in your own theme, or override bundle
+templates by copying them to
+`templates/bundles/VardumperIbexaFormBuilderBundle/`.
 
 ## Events
 
@@ -245,7 +288,7 @@ The bundle dispatches six events throughout the form submission lifecycle, givin
 | `PRE_STORE_SUBMISSION` | Before `persist()` + `flush()` | ✔ Cancelling skips the DB write; the email action still proceeds |
 | `POST_STORE_SUBMISSION` | After `flush()`; entity carries its auto-generated ID | ✗ |
 | `PRE_SEND_EMAIL` | After the `Email` object is built, before sending | ✔ Cancelling suppresses the send; mutate the `Email` object directly to change recipients, subject, or body |
-| `POST_SUBMIT` | End of `handle()`, regardless of cancellations | ✗ Always fires; `getSubmission()` returns `null` when the store step was skipped |
+| `POST_SUBMIT` | After `PRE_SUBMIT` passes (store/email listeners act on it) | ✗ Fired only when `PRE_SUBMIT` was not cancelled |
 
 Cancellable events expose `cancel()` and `isCancelled()`. Calling `cancel()` does **not** call `stopPropagation()`, so subsequent listeners on the same event still receive it.
 
@@ -323,7 +366,7 @@ This bundle uses [Pest](https://pestphp.com/) for testing.
 
 ```bash
 composer install
-vendor/bin/pest
+vendor/bin/pest --min=50
 ```
 
 ### Coverage Report
