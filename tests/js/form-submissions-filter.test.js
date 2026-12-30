@@ -24,6 +24,18 @@ test('save/load round-trips filter fields and sort state', () => {
     });
 });
 
+test('clear removes saved filter and sort state', () => {
+    const store = {};
+    const storage = {
+        getItem: (k) => (k in store ? store[k] : null),
+        setItem: (k, v) => { store[k] = v; },
+        removeItem: (k) => { delete store[k]; },
+    };
+    api.save(storage, { fields: [['contentId', '74']], sort: 'form', direction: 'asc' });
+    api.clear(storage);
+    assert.strictEqual(api.load(storage), null);
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
     try { fn(); console.log('✓', name); }

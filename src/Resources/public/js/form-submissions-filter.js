@@ -14,10 +14,20 @@
     function save(storage, values) {
         try { storage.setItem(KEY, JSON.stringify(values)); } catch (e) { /* storage unavailable */ }
     }
+    function clear(storage) {
+        try { storage.removeItem(KEY); } catch (e) { /* storage unavailable */ }
+    }
 
     function init() {
         var form = document.querySelector('form.fb-filter');
         if (!form) return;
+        var reset = form.querySelector('[data-fb-filter-reset]');
+        if (reset) {
+            reset.addEventListener('click', function () {
+                clear(window.localStorage);
+                window.location.replace(window.location.pathname);
+            });
+        }
         var fields = Array.prototype.slice.call(form.querySelectorAll('[data-fb-filter-field]'));
         var params = new URLSearchParams(window.location.search);
         if (params.toString()) {
@@ -49,7 +59,7 @@
         });
     }
 
-    var api = { KEY: KEY, load: load, save: save, init: init };
+    var api = { KEY: KEY, load: load, save: save, clear: clear, init: init };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     global.FormBuilderSubmissionsFilter = api;
     if (typeof document !== 'undefined' && document.addEventListener) {
