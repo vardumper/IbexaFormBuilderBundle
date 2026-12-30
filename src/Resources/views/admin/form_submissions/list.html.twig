@@ -51,7 +51,7 @@
                         </th>
                         {% for field, label in {form: 'Form Name', submittedAt: 'Submitted At', ipAddress: 'IP Address'} %}
                         <th class="ibexa-table__header-cell fb-sortable" {% if sort == field %}aria-sort="{{ direction == 'asc' ? 'ascending' : 'descending' }}"{% endif %}>
-                            <a href="{{ path('ibexa_form_builder.submissions_list', filterQuery|merge(sortQuery)|merge({sort: field, direction: sort == field and direction == 'asc' ? 'desc' : (field == 'form' ? 'asc' : 'desc'), page: 1})) }}" class="fb-sort-link">
+                            <a href="{{ path('ibexa_form_builder.submissions_list', filterQuery|merge(sortQuery)|merge({sort: field, direction: sort == field ? (direction == 'asc' ? 'desc' : 'asc') : (field == 'form' ? 'asc' : 'desc'), page: 1})) }}" class="fb-sort-link">
                                 <span class="ibexa-table__header-cell-text-wrapper">{{ label }}{% if sort == field %} {{ direction == 'asc' ? '▲' : '▼' }}{% endif %}</span>
                             </a>
                         </th>
