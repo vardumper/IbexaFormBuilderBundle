@@ -1,0 +1,10 @@
+{# Page Builder block (issue #28): renders the selected form_builder_form
+   content item in place. Attribute `form_identifier` holds the form's
+   name or content ID; the subrequest goes through the normal
+   render_form action, so submission handling is unchanged. #}
+{% set identifier = block.attributes.form_identifier.value|default(null) %}
+{% if identifier %}
+    {{ render(controller('vardumper\\IbexaFormBuilderBundle\\Controller\\FormController::renderForm', { identifier: identifier })) }}
+{% else %}
+    <p class="fb-page-builder-placeholder">Select a form for this block.</p>
+{% endif %}

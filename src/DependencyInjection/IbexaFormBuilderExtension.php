@@ -129,5 +129,30 @@ final class IbexaFormBuilderExtension extends Extension implements PrependExtens
                 ],
             ],
         ]);
+
+        // Page Builder block (issue #28): only meaningful on
+        // Enterprise installs with ibexa_fieldtype_page; prepended
+        // config for an unregistered extension is ignored by Symfony.
+        $container->prependExtensionConfig('ibexa_fieldtype_page', [
+            'page_builder' => [
+                'blocks' => [
+                    'form_builder_form' => [
+                        'name' => 'Form Builder form',
+                        'icon' => 'form',
+                        'attributes' => [
+                            'form_identifier' => [
+                                'type' => 'string',
+                                'name' => 'Form identifier (name or ID)',
+                            ],
+                        ],
+                        'views' => [
+                            'default' => [
+                                'template' => '@VardumperIbexaFormBuilderBundle/page_builder/form_builder_form.html.twig',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
     }
 }
