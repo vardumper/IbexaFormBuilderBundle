@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-30
+
+### Changed
+
+- **Breaking:** all console commands now use the `vardumper:form-builder:`
+  prefix instead of mixing `ibexa:` and `vardumper:`:
+  `vardumper:form-builder:install-content-types` and
+  `vardumper:form-builder:sync-order` (previously `ibexa:form-builder:*`).
+
 ## [2.2.1] - 2026-12-30
 
 ### Documentation
