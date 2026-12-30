@@ -24,6 +24,17 @@
 .fb-filter .fb-filter__submit {
     white-space: nowrap;
 }
+/* The submit sits in its own wrapper so it sizes to its label instead
+   of stretching to the fields' min-width. */
+.fb-filter__submit-field {
+    align-self: flex-end;
+    min-width: 0;
+}
+/* Date inputs render as plain Bootstrap form-controls (38px); match
+   the 48px height of the Ibexa dropdown and submit button. */
+.fb-filter .fb-filter__input[type="date"] {
+    height: 48px;
+}
 .fb-submission-preview {
     max-width: 24rem;
     white-space: nowrap;
