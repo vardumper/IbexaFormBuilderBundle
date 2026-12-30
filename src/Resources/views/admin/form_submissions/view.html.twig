@@ -51,7 +51,7 @@
         </table>
 
         <div class="mt-3">
-            <a href="{{ path('ibexa_form_builder.submissions_list') }}" class="btn ibexa-btn ibexa-btn--secondary">
+            <a href="{{ path('ibexa_form_builder.submissions_list') }}" class="ids-btn ids-btn--secondary">
                 ← Back to list
             </a>
             <form method="post"
@@ -59,7 +59,7 @@
                   style="display:inline"
                   onsubmit="return confirm('Delete this submission?')">
                 <input type="hidden" name="_token" value="{{ csrf_token('delete_submission_' ~ submission.id) }}">
-                <button type="submit" class="btn ibexa-btn ibexa-btn--secondary fb-btn--danger">Delete</button>
+                <button type="submit" class="ids-btn ids-btn--secondary fb-btn--danger">Delete</button>
             </form>
         </div>
     </section>

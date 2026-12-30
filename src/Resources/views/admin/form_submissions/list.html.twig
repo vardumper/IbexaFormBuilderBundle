@@ -79,13 +79,13 @@
                             </td>
                             <td class="ibexa-table__cell ibexa-table__cell--actions">
                                 <a href="{{ path('ibexa_form_builder.submission_view', {id: submission.id}) }}"
-                                   class="btn ibexa-btn ibexa-btn--ghost">View</a>
+                                   class="ids-btn ids-btn--tertiary-alt ids-btn--small">View</a>
                                 <form method="post"
                                       action="{{ path('ibexa_form_builder.submission_delete', {id: submission.id}) }}"
                                       style="display:inline"
                                       onsubmit="return confirm('Delete submission #{{ submission.id }}?')">
                                     <input type="hidden" name="_token" value="{{ csrf_token('delete_submission_' ~ submission.id) }}">
-                                    <button type="submit" class="btn ibexa-btn ibexa-btn--secondary fb-btn--danger">Delete</button>
+                                    <button type="submit" class="ids-btn ids-btn--secondary fb-btn--danger">Delete</button>
                                 </form>
                             </td>
                         </tr>
