@@ -85,7 +85,7 @@
                                       style="display:inline"
                                       onsubmit="return confirm('Delete submission #{{ submission.id }}?')">
                                     <input type="hidden" name="_token" value="{{ csrf_token('delete_submission_' ~ submission.id) }}">
-                                    <button type="submit" class="btn ibexa-btn ibexa-btn--ghost-danger">Delete</button>
+                                    <button type="submit" class="btn ibexa-btn ibexa-btn--secondary fb-btn--danger">Delete</button>
                                 </form>
                             </td>
                         </tr>

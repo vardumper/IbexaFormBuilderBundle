@@ -15,14 +15,19 @@
 {%- endblock -%}
 
 {%- block content -%}
+    {% block javascripts %}
+        {{ parent() }}
+        <link rel="stylesheet" href="{{ asset('bundles/vardumperibexaformbuilder/css/form-submissions.css') }}">
+    {% endblock %}
+
     <section class="container ibexa-container">
         <div class="ibexa-table-header">
             <div class="ibexa-table-header__headline">Submission #{{ submission.id }}</div>
         </div>
 
         <dl class="row mb-4">
-            <dt class="col-sm-3">Form Content ID</dt>
-            <dd class="col-sm-9">{{ submission.contentId }}</dd>
+            <dt class="col-sm-3">Form</dt>
+            <dd class="col-sm-9">{% if formUrl %}<a href="{{ formUrl }}">{{ formName }}</a>{% else %}{{ formName }}{% endif %}</dd>
 
             <dt class="col-sm-3">Submitted At</dt>
             <dd class="col-sm-9">{{ submission.submittedAt|date('Y-m-d H:i:s') }}</dd>
@@ -46,7 +51,7 @@
         </table>
 
         <div class="mt-3">
-            <a href="{{ path('ibexa_form_builder.submissions_list') }}" class="btn ibexa-btn ibexa-btn--ghost">
+            <a href="{{ path('ibexa_form_builder.submissions_list') }}" class="btn ibexa-btn ibexa-btn--secondary">
                 ← Back to list
             </a>
             <form method="post"
@@ -54,7 +59,7 @@
                   style="display:inline"
                   onsubmit="return confirm('Delete this submission?')">
                 <input type="hidden" name="_token" value="{{ csrf_token('delete_submission_' ~ submission.id) }}">
-                <button type="submit" class="btn ibexa-btn ibexa-btn--ghost-danger">Delete</button>
+                <button type="submit" class="btn ibexa-btn ibexa-btn--secondary fb-btn--danger">Delete</button>
             </form>
         </div>
     </section>
