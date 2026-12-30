@@ -428,6 +428,23 @@ it('suppresses aria_* values duplicated by native attributes and visible labels'
         ->and($options['attr']['hidden'])->toBe('hidden');
 });
 
+it('does not set data on submit buttons, using value as label instead', function (): void {
+    $contentTypeService = testMock(ContentTypeService::class);
+    $contentType = testMock(ContentType::class);
+    $contentType->method('getFieldDefinition')->willReturn(makeStringFieldDefinition());
+    $contentTypeService->method('loadContentType')->willReturn($contentType);
+
+    $content = makeRealContent([
+        new Field(['fieldDefIdentifier' => 'form_builder_value', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('Send')]),
+    ], 'form_builder_button');
+
+    $method = new ReflectionMethod(makeBuildFieldOptionsFactory($contentTypeService), 'buildFieldOptions');
+    $options = $method->invoke(makeBuildFieldOptionsFactory($contentTypeService), $content, \Symfony\Component\Form\Extension\Core\Type\SubmitType::class);
+
+    expect($options)->not->toHaveKey('data')
+        ->and($options['label'])->toBe('Send');
+});
+
 it('only emits roles from the per-type allowlist', function (): void {
     $method = new ReflectionMethod(makeContentFormFactory(), 'isAllowedRole');
 

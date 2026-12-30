@@ -386,6 +386,9 @@ class ContentFormFactory
 
         $hideLabel = $fieldValues['hide_label'] ?? $fieldValues['form_builder_hide_label'] ?? false;
 
+        /** Buttons render their value attribute from the label, not from data. */
+        $isButtonType = \in_array($typeClass, [FormType\SubmitType::class, FormType\ButtonType::class], true);
+
         /** Cross-field consistency (issue #18): contradictory attributes are
          *  dropped at render, even from stale stored values. */
         $inputType = (string) ($fieldValues['type'] ?? $fieldValues['form_builder_type'] ?? '');
@@ -429,8 +432,10 @@ class ContentFormFactory
                 'label_after' => $fieldValue && ($options['row_attr']['data-label-after'] = true),
                 'placeholder' => !empty($fieldValue) && ($options['attr']['placeholder'] = $fieldValue),
                 'type' => !empty($fieldValue) && ($options['attr']['type'] = $fieldValue),
-                'value' => !empty($fieldValue) && ($options['data'] = $fieldValue),
-                'default_value' => !empty($fieldValue) && ($options['data'] = $fieldValue),
+                /** Submit/Button types accept no `data` option; their value
+                 *  becomes the label via the fallback below instead. */
+                'value' => !$isButtonType && !empty($fieldValue) && ($options['data'] = $fieldValue),
+                'default_value' => !$isButtonType && !empty($fieldValue) && ($options['data'] = $fieldValue),
                 'required' => ($typeClass !== FormType\SubmitType::class && $typeClass !== FormType\ButtonType::class) && ($options['required'] = (bool) $fieldValue),
                 'disabled' => $options['disabled'] = (bool) $fieldValue,
                 'readonly' => $fieldValue && ($options['attr']['readonly'] = 'readonly'),
@@ -496,6 +501,20 @@ class ContentFormFactory
                     ? ($options['attr']['aria-' . \str_replace('_', '-', \substr($key, 5))] = $fieldValue)
                     : null,
             };
+        }
+
+        /**
+         * Buttons render their value attribute from the label, not from data — so an empty
+         * label leaves an invisible button. Fall back to value / default value; an explicit
+         * non-empty label always wins.
+         */
+        if ($isButtonType && empty($options['label'] ?? null)) {
+            foreach (['value', 'form_builder_value', 'default_value', 'form_builder_default_value'] as $key) {
+                if (!empty($fieldValues[$key] ?? null)) {
+                    $options['label'] = $fieldValues[$key];
+                    break;
+                }
+            }
         }
 
         /** Native progress/meter derive aria-valuemin/max/now from value/min/max (issue #20). */
