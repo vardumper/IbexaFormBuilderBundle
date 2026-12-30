@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.1] - 2026-12-30
+
+### Documentation
+
+- Verified and corrected the README usage instructions against the code:
+  correct `vardumper_ibexa_form_builder` config key, all 13 `form_builder_*`
+  field types, all five rendering identifiers (`contentId`, `locationId`,
+  `formName`, `remoteContentId`, `remoteLocationId`) and the `render_form()`
+  Twig function, and the `POST_SUBMIT` event semantics.
+- Added a note on `render()` vs `render_esi()` caching behaviour.
+
 ## [2.2.0] - 2026-12-29
 
 ### Added
