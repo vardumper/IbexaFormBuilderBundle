@@ -99,6 +99,15 @@
     // hidden with CSS, never removed or cleared).
     var CONDITIONALS = [
         { controller: 'type', field: 'accept', allowed: ['file'] },
+        // Cross-field consistency (issue #18): hide attributes that are
+        // meaningless for the selected input type. Values are preserved.
+        { controller: 'type', field: 'inputmode', allowed: ['text', 'search', 'email', 'url', 'tel', 'number', 'password'] },
+        { controller: 'type', field: 'pattern', allowed: ['text', 'search', 'email', 'url', 'tel', 'password'] },
+        { controller: 'type', field: 'maxlength', allowed: ['text', 'search', 'email', 'url', 'tel', 'password'] },
+        { controller: 'type', field: 'minlength', allowed: ['text', 'search', 'email', 'url', 'tel', 'password'] },
+        { controller: 'type', field: 'aria_valuemin', allowed: ['number', 'range', 'date', 'time', 'datetime-local', 'month', 'week'] },
+        { controller: 'type', field: 'aria_valuemax', allowed: ['number', 'range', 'date', 'time', 'datetime-local', 'month', 'week'] },
+        { controller: 'type', field: 'aria_valuenow', allowed: ['number', 'range', 'date', 'time', 'datetime-local', 'month', 'week'] },
         { controller: 'type', field: 'alt', allowed: ['image'] },
         { controller: 'type', field: 'src', allowed: ['image'] },
         { controller: 'type', field: 'height', allowed: ['image'] },
@@ -118,6 +127,144 @@
         { controller: 'submission_action', field: 'notification_email_bcc', allowed: ['email', 'both'] },
         { controller: 'submission_action', field: 'email_subject', allowed: ['email', 'both'] },
     ];
+
+    // Fields hidden unconditionally in the editor (issue #24): the
+    // bundle generates the form action itself, so `action` is kept in
+    // the definition for existing content but never shown. Value kept.
+    var HIDDEN_FIELDS = { form: ['action'] };
+
+    function isHiddenField(type, field) {
+        return (HIDDEN_FIELDS[type] || []).indexOf(field) !== -1;
+    }
+
+    // inputmode values that make sense per input type (issue #18).
+    // `none` is always allowed; stored values stay visible.
+    var INPUTMODE_BY_TYPE = {
+        text: ['text', 'search', 'password', 'decimal', 'numeric', 'tel'],
+        search: ['search', 'text'],
+        email: ['email'],
+        url: ['url'],
+        tel: ['tel'],
+        number: ['decimal', 'numeric'],
+        password: ['text'],
+    };
+
+    function filterInputmodeOptions(row, inputType) {
+        var select = row.querySelector('select[name*="[form_builder_inputmode]"]');
+        if (!select || !inputType) return;
+        var allowed = INPUTMODE_BY_TYPE[inputType] || [];
+        Array.prototype.forEach.call(select.options, function (option) {
+            if (option.value === '' || option.value === 'none' || option.selected) return;
+            option.disabled = allowed.indexOf(option.value) === -1;
+        });
+    }
+
+    // --- Editor-friendly constraints (issue #17) ---
+    // The stored value stays the JSON array ConstraintResolver reads.
+    // These pure functions map between that JSON and a structured
+    // representation the DOM panel edits; anything unrecognised is
+    // kept verbatim in `raw` so round-tripping never loses data.
+    var CONSTRAINT_CHECKBOXES = ['NotBlank', 'Email', 'Url', 'Uuid', 'Ip', 'Hostname', 'Positive', 'Negative'];
+    var CONSTRAINT_REGEX_PRESETS = {
+        '': 'Custom pattern',
+        '/^[A-Z0-9]+$/i': 'Uppercase letters and digits',
+        '/^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$/i': 'E-mail address',
+        '/^\\+?[0-9 ()-]+$/': 'Phone number',
+        '/^[A-Za-z0-9_-]{3,}$/': 'Slug / handle',
+    };
+
+    function parseConstraintsJson(json) {
+        var structured = { checks: {}, lengthMin: '', lengthMax: '', rangeMin: '', rangeMax: '', regex: '', raw: [] };
+        if (!json || !String(json).trim()) return structured;
+        var decoded;
+        try { decoded = JSON.parse(json); } catch (e) { structured.raw = [{ type: 'InvalidJson', value: String(json) }]; return structured; }
+        if (!Array.isArray(decoded)) { structured.raw = [{ type: 'InvalidJson', value: String(json) }]; return structured; }
+        decoded.forEach(function (def) {
+            if (!def || typeof def !== 'object' || !def.type) { structured.raw.push(def); return; }
+            if (CONSTRAINT_CHECKBOXES.indexOf(def.type) !== -1 && Object.keys(def).length === 1) {
+                structured.checks[def.type] = true;
+            } else if (def.type === 'Length') {
+                structured.lengthMin = def.min !== undefined ? String(def.min) : '';
+                structured.lengthMax = def.max !== undefined ? String(def.max) : '';
+            } else if (def.type === 'Range') {
+                structured.rangeMin = def.min !== undefined ? String(def.min) : '';
+                structured.rangeMax = def.max !== undefined ? String(def.max) : '';
+            } else if (def.type === 'Regex' && def.pattern) {
+                structured.regex = def.pattern;
+            } else {
+                structured.raw.push(def);
+            }
+        });
+        return structured;
+    }
+
+    function serializeStructuredConstraints(structured) {
+        var out = [];
+        CONSTRAINT_CHECKBOXES.forEach(function (name) {
+            if (structured.checks && structured.checks[name]) out.push({ type: name });
+        });
+        if (structured.lengthMin !== '' || structured.lengthMax !== '') {
+            var length = { type: 'Length' };
+            if (structured.lengthMin !== '') length.min = Number(structured.lengthMin);
+            if (structured.lengthMax !== '') length.max = Number(structured.lengthMax);
+            out.push(length);
+        }
+        if (structured.rangeMin !== '' || structured.rangeMax !== '') {
+            var range = { type: 'Range' };
+            if (structured.rangeMin !== '') range.min = Number(structured.rangeMin);
+            if (structured.rangeMax !== '') range.max = Number(structured.rangeMax);
+            out.push(range);
+        }
+        if (structured.regex) out.push({ type: 'Regex', pattern: structured.regex });
+        (structured.raw || []).forEach(function (def) { out.push(def); });
+        return JSON.stringify(out);
+    }
+
+    function buildConstraintsPanel(row) {
+        var input = row.querySelector('input[name*="[form_builder_constraints]"], textarea[name*="[form_builder_constraints]"]');
+        if (!input || row.querySelector('.fb-constraints-panel')) return;
+        var panel = document.createElement('div');
+        panel.className = 'fb-constraints-panel';
+        var structured = parseConstraintsJson(input.value);
+        var sync = function () {
+            var next = { checks: {}, lengthMin: '', lengthMax: '', rangeMin: '', rangeMax: '', regex: '', raw: structured.raw };
+            panel.querySelectorAll('input[data-fb-constraint]').forEach(function (el) {
+                if (el.type === 'checkbox' && el.checked) next.checks[el.getAttribute('data-fb-constraint')] = true;
+                if (el.type === 'number' && el.value !== '') next[el.getAttribute('data-fb-constraint')] = el.value;
+            });
+            var regexInput = panel.querySelector('[data-fb-constraint="regex"]');
+            if (regexInput) next.regex = regexInput.value;
+            input.value = serializeStructuredConstraints(next);
+            structured = next;
+        };
+        CONSTRAINT_CHECKBOXES.forEach(function (name) {
+            var labelEl = document.createElement('label');
+            var checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.setAttribute('data-fb-constraint', name);
+            checkbox.checked = !!structured.checks[name];
+            checkbox.addEventListener('change', sync);
+            labelEl.appendChild(checkbox);
+            labelEl.appendChild(document.createTextNode(' ' + name));
+            panel.appendChild(labelEl);
+        });
+        [['lengthMin', 'Min length'], ['lengthMax', 'Max length'], ['rangeMin', 'Min value'], ['rangeMax', 'Max value']].forEach(function (pair) {
+            var numberInput = document.createElement('input');
+            numberInput.type = 'number';
+            numberInput.setAttribute('data-fb-constraint', pair[0]);
+            numberInput.placeholder = pair[1];
+            numberInput.value = structured[pair[0]];
+            numberInput.addEventListener('input', sync);
+            panel.appendChild(numberInput);
+        });
+        var regexInput = document.createElement('input');
+        regexInput.setAttribute('data-fb-constraint', 'regex');
+        regexInput.placeholder = 'Regex pattern, e.g. /^[A-Z0-9]+$/i';
+        regexInput.value = structured.regex;
+        regexInput.addEventListener('input', sync);
+        panel.appendChild(regexInput);
+        row.appendChild(panel);
+    }
 
     function isVisibleByConditionals(type, field, values) {
         var rules = CONDITIONALS.filter(function (r) { return r.field === field; });
@@ -265,9 +412,11 @@
         rows.forEach(function (row) {
             var f = fieldFromRow(row);
             if (!f) return;
-            var hide = !isVisibleByConditionals(type, f, values) || isSuppressedByNative(f, values);
+            var hide = isHiddenField(type, f) || !isVisibleByConditionals(type, f, values) || isSuppressedByNative(f, values);
             row.style.display = hide ? 'none' : '';
             row.setAttribute('data-fb-hidden', hide ? '1' : '0');
+            if (f === 'inputmode') filterInputmodeOptions(row, values.type);
+            if (f === 'constraints') buildConstraintsPanel(row);
         });
     }
     function groupRows(form) {
@@ -364,9 +513,11 @@
 
     var api = {
         SECTIONS: SECTIONS, CONDITIONALS: CONDITIONALS, ARIA_SUPPRESSION: ARIA_SUPPRESSION,
-        ROLE_ALLOWLIST: ROLE_ALLOWLIST,
+        ROLE_ALLOWLIST: ROLE_ALLOWLIST, HIDDEN_FIELDS: HIDDEN_FIELDS, INPUTMODE_BY_TYPE: INPUTMODE_BY_TYPE,
+        CONSTRAINT_CHECKBOXES: CONSTRAINT_CHECKBOXES, CONSTRAINT_REGEX_PRESETS: CONSTRAINT_REGEX_PRESETS,
         classify: classify, isVisibleByConditionals: isVisibleByConditionals,
-        isSuppressedByNative: isSuppressedByNative, isTruthy: isTruthy,
+        isSuppressedByNative: isSuppressedByNative, isTruthy: isTruthy, isHiddenField: isHiddenField,
+        parseConstraintsJson: parseConstraintsJson, serializeStructuredConstraints: serializeStructuredConstraints,
         storageKey: storageKey, loadOpenState: loadOpenState, saveOpenState: saveOpenState,
         fieldFromName: fieldFromName, detectType: detectType, init: init,
     };

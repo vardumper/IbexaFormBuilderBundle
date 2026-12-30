@@ -1,0 +1,35 @@
+/* Form Submissions list: aligned filter bar (issue #27). Loaded only
+   via admin/form_submissions/list.html.twig. */
+.fb-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: var(--ibexa-color-bg-subtle, #f7f8fa);
+    border: 1px solid var(--ibexa-color-border, #d6dbe0);
+    border-radius: 4px;
+}
+.fb-filter .fb-filter__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 10rem;
+}
+.fb-filter .fb-filter__input {
+    width: 100%;
+    box-sizing: border-box;
+}
+.fb-filter .fb-filter__submit {
+    white-space: nowrap;
+}
+.fb-submission-preview {
+    max-width: 24rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.fb-submission-preview__more {
+    color: var(--ibexa-color-text-subdued, #6b7683);
+}

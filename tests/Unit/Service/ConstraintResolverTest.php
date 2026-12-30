@@ -265,3 +265,9 @@ it('instantiate() passes the options array for Symfony <= 7.2-style untyped opti
 
     expect($constraint->received)->toBe(['min' => 5, 'max' => 100]);
 });
+
+it('drops pattern and length bounds for non-text input types', function () use ($resolver) {
+    $result = $resolver->resolve(['type' => 'date', 'pattern' => '^[0-9]+$', 'minlength' => '2', 'maxlength' => '10']);
+
+    expect(array_column($result, 'class'))->toBe([\Symfony\Component\Validator\Constraints\Date::class]);
+});

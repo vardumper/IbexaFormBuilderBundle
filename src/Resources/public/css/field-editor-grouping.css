@@ -54,3 +54,14 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.fb-constraints-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    border: 1px dashed var(--ibexa-color-border, #d6dbe0);
+    border-radius: 4px;
+}

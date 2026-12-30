@@ -20,6 +20,10 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
+use vardumper\IbexaFormBuilderBundle\Form\Type\DatalistType;
+use vardumper\IbexaFormBuilderBundle\Form\Type\MeterType;
+use vardumper\IbexaFormBuilderBundle\Form\Type\OutputType;
+use vardumper\IbexaFormBuilderBundle\Form\Type\ProgressType;
 
 class ContentFormFactory
 {
@@ -200,6 +204,10 @@ class ContentFormFactory
                 [$fieldData['choices'], $fieldData['choice_attr'], $fieldData['choice_data']] = $this->buildChoicesFromChildren($childLocation);
             }
 
+            if ($typeClass === DatalistType::class) {
+                $fieldData['native_options'] = $this->buildDatalistOptions($childLocation);
+            }
+
             if ($typeClass === FormType\FormType::class) {
                 $fieldData['children'] = $this->extractFieldsStructure($childLocation);
             }
@@ -239,6 +247,10 @@ class ContentFormFactory
                 $options['data'] = \count($fieldData['choice_data']) === 1 ? $fieldData['choice_data'][0] : $fieldData['choice_data'];
             }
 
+            if (!empty($fieldData['native_options'])) {
+                $options['native_options'] = $fieldData['native_options'];
+            }
+
             if ($fieldData['typeClass'] === FormType\FormType::class && isset($fieldData['children'])) {
                 /** @var FormBuilderInterface<mixed> $fieldsetBuilder */
                 $fieldsetBuilder = $builder->create($fieldData['identifier'], $fieldData['typeClass'], $options);
@@ -263,14 +275,14 @@ class ContentFormFactory
             return match ($identifier) {
                 'form_builder_textarea' => FormType\TextareaType::class,
                 'form_builder_fieldset',
-                'form_builder_horizontal_group',
-                'form_builder_datalist' => FormType\FormType::class,
+                'form_builder_horizontal_group' => FormType\FormType::class,
                 'form_builder_select' => FormType\ChoiceType::class,
                 'form_builder_input' => FormType\TextType::class,
                 'form_builder_button' => FormType\SubmitType::class,
-                'form_builder_output',
-                'form_builder_progress',
-                'form_builder_meter' => FormType\TextType::class,
+                'form_builder_datalist' => DatalistType::class,
+                'form_builder_output' => OutputType::class,
+                'form_builder_progress' => ProgressType::class,
+                'form_builder_meter' => MeterType::class,
                 default => throw new InvalidArgumentException(\sprintf('Form field type is not specified for content type "%s".', $identifier)),
             };
         }
@@ -305,6 +317,29 @@ class ContentFormFactory
     private function isTruthyFieldValue(mixed $value): bool
     {
         return $value === true || $value === 1 || $value === '1' || $value === 'true' || $value === 'on';
+    }
+
+    /** @return list<array{value: string, label: string, disabled: bool}> */
+    private function buildDatalistOptions(Location $datalistLocation): array
+    {
+        $options = [];
+        foreach ($this->getSortedChildLocations($datalistLocation) as $childLocation) {
+            $childContent = $childLocation->getContent();
+            if (!$this->isOptionContent($childContent)) {
+                continue;
+            }
+            $label = \trim((string) ($childContent->getFieldValue('label')?->__toString()
+                ?? $childContent->getFieldValue('name')?->__toString()
+                ?? $childContent->contentInfo->name));
+            $value = \trim((string) ($childContent->getFieldValue('value')?->__toString() ?? $label));
+            $options[] = [
+                'value' => $value !== '' ? $value : (string) $childContent->id,
+                'label' => $label !== '' ? $label : $value,
+                'disabled' => $this->getOptionBool($childContent, 'disabled'),
+            ];
+        }
+
+        return $options;
     }
 
     /**
@@ -354,6 +389,15 @@ class ContentFormFactory
         /** Buttons render their value attribute from the label, not from data. */
         $isButtonType = \in_array($typeClass, [FormType\SubmitType::class, FormType\ButtonType::class], true);
 
+        /** Cross-field consistency (issue #18): contradictory attributes are
+         *  dropped at render, even from stale stored values. */
+        $inputType = (string) ($fieldValues['type'] ?? $fieldValues['form_builder_type'] ?? '');
+        $isTextLike = $typeClass === FormType\TextareaType::class
+            || \in_array($inputType, ['text', 'email', 'url', 'tel', 'search', 'password'], true)
+            || ($inputType === '' && $typeClass === FormType\TextType::class);
+        $isNumericOrDate = \in_array($inputType, ['number', 'range', 'date', 'time', 'datetime-local', 'month', 'week'], true)
+            || $typeClass === ProgressType::class || $typeClass === MeterType::class;
+
         /** Native HTML attributes whose aria_* twins are suppressed (plan §5): native wins, never auto-sync. */
         $suppressedAria = [];
         foreach (['hidden' => 'aria_hidden', 'disabled' => 'aria_disabled', 'readonly' => 'aria_readonly', 'required' => 'aria_required', 'checked' => 'aria_checked', 'selected' => 'aria_selected'] as $native => $aria) {
@@ -401,8 +445,8 @@ class ContentFormFactory
                 'autocomplete' => !empty($fieldValue) && ($options['attr']['autocomplete'] = $fieldValue),
                 'autocorrect' => !empty($fieldValue) && ($options['attr']['autocorrect'] = $fieldValue),
                 'autofocus' => $fieldValue && ($options['attr']['autofocus'] = 'autofocus'),
-                'maxlength' => !empty($fieldValue) && ($options['attr']['maxlength'] = $fieldValue),
-                'minlength' => !empty($fieldValue) && ($options['attr']['minlength'] = $fieldValue),
+                'maxlength' => $isTextLike && !empty($fieldValue) && ($options['attr']['maxlength'] = $fieldValue),
+                'minlength' => $isTextLike && !empty($fieldValue) && ($options['attr']['minlength'] = $fieldValue),
                 'size' => !empty($fieldValue) && ($options['attr']['size'] = $fieldValue),
                 'min' => !empty($fieldValue) && ($options['attr']['min'] = $fieldValue),
                 'max' => !empty($fieldValue) && ($options['attr']['max'] = $fieldValue),
@@ -410,12 +454,12 @@ class ContentFormFactory
                 'high' => !empty($fieldValue) && ($options['attr']['high'] = $fieldValue),
                 'optimum' => !empty($fieldValue) && ($options['attr']['optimum'] = $fieldValue),
                 'step' => !empty($fieldValue) && ($options['attr']['step'] = $fieldValue),
-                'pattern' => !empty($fieldValue) && ($options['attr']['pattern'] = $fieldValue),
+                'pattern' => $isTextLike && !empty($fieldValue) && ($options['attr']['pattern'] = $fieldValue),
                 'accept' => !empty($fieldValue) && ($options['attr']['accept'] = $fieldValue),
                 'wrap' => !empty($fieldValue) && ($options['attr']['wrap'] = $fieldValue),
                 'rows' => !empty($fieldValue) && ($options['attr']['rows'] = $fieldValue),
                 'cols' => !empty($fieldValue) && ($options['attr']['cols'] = $fieldValue),
-                'inputmode' => !empty($fieldValue) && ($options['attr']['inputmode'] = $fieldValue),
+                'inputmode' => $isTextLike && !empty($fieldValue) && ($options['attr']['inputmode'] = $fieldValue),
                 'dirname' => !empty($fieldValue) && ($options['attr']['dirname'] = $fieldValue),
                 'list' => !empty($fieldValue) && ($options['attr']['list'] = $fieldValue),
                 'for' => !empty($fieldValue) && ($options['attr']['for'] = $fieldValue),
@@ -450,7 +494,8 @@ class ContentFormFactory
                 'height' => !empty($fieldValue) && ($options['attr']['height'] = $fieldValue),
                 'width' => !empty($fieldValue) && ($options['attr']['width'] = $fieldValue),
                 /** Generic aria_* → aria-* (strip aria_ prefix, replace _ with -), unless suppressed by a native attribute */
-                default => !empty($fieldValue) && \str_starts_with($key, 'aria_') && !\in_array($key, $suppressedAria, true)
+                default => $fieldValue !== null && $fieldValue !== '' && \str_starts_with($key, 'aria_') && !\in_array($key, $suppressedAria, true)
+                    && !(\in_array($key, ['aria_valuemin', 'aria_valuemax', 'aria_valuenow'], true) && !$isNumericOrDate)
                     ? ($options['attr']['aria-' . \str_replace('_', '-', \substr($key, 5))] = $fieldValue)
                     : null,
             };
@@ -467,6 +512,16 @@ class ContentFormFactory
                     $options['label'] = $fieldValues[$key];
                     break;
                 }
+            }
+        }
+
+        /** Native progress/meter derive aria-valuemin/max/now from value/min/max (issue #20). */
+        if ($typeClass === ProgressType::class || $typeClass === MeterType::class) {
+            $defaultMax = $typeClass === ProgressType::class ? '100' : '100';
+            $options['attr']['aria-valuemin'] ??= $options['attr']['min'] ?? '0';
+            $options['attr']['aria-valuemax'] ??= $options['attr']['max'] ?? $defaultMax;
+            if (isset($options['data'])) {
+                $options['attr']['aria-valuenow'] ??= (string) $options['data'];
             }
         }
 

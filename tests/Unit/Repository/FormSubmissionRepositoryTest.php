@@ -47,3 +47,12 @@ it('findPaginatedQuery returns Doctrine Query with optional contentId filter', f
         ->and($queryFiltered)->toBeInstanceOf(Doctrine\ORM\Query::class)
         ->and($queryFiltered->getDQL())->toContain('s.contentId = :contentId');
 });
+
+it('findPaginatedQuery filters by date range', function () {
+    [$repo] = makeRepoWithEm();
+
+    $query = $repo->findPaginatedQuery(null, new DateTimeImmutable('2026-01-01'), new DateTimeImmutable('2026-01-31'));
+
+    expect($query->getDQL())->toContain('s.submittedAt >= :dateFrom')
+        ->and($query->getDQL())->toContain('s.submittedAt <= :dateTo');
+});

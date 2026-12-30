@@ -864,3 +864,37 @@ it('buildChoicesFromChildren propagates optgroup disabled and option ARIA attrib
         // aria_hidden suppressed by native hidden; aria_posinset kept.
         ->and($choiceAttr['plain'])->toBe(['aria-posinset' => '2']);
 });
+
+it('drops contradictory inputmode, pattern and aria values at render', function (): void {
+    $contentTypeService = testMock(ContentTypeService::class);
+    $contentType = testMock(ContentType::class);
+    $contentType->method('getFieldDefinition')->willReturn(makeStringFieldDefinition());
+    $contentTypeService->method('loadContentType')->willReturn($contentType);
+
+    $content = makeRealContent([
+        new Field(['fieldDefIdentifier' => 'form_builder_type', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('date')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_inputmode', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('email')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_pattern', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('^[0-9]+$')]),
+        new Field(['fieldDefIdentifier' => 'form_builder_aria_valuemin', 'languageCode' => 'eng-GB', 'value' => new TextLineValue('0')]),
+    ], 'form_builder_input');
+
+    $method = new ReflectionMethod(makeBuildFieldOptionsFactory($contentTypeService), 'buildFieldOptions');
+    $options = $method->invoke(makeBuildFieldOptionsFactory($contentTypeService), $content, \Symfony\Component\Form\Extension\Core\Type\TextType::class);
+
+    expect($options['attr'])->not->toHaveKeys(['inputmode', 'pattern'])
+        ->and($options['attr']['aria-valuemin'])->toBe('0');
+});
+
+it('maps datalist, output, progress and meter to native form types', function (): void {
+    $method = new ReflectionMethod(makeContentFormFactory(), 'determineTypeClass');
+
+    $make = static function (string $identifier) {
+        $contentInfo = new ContentInfo(['id' => 1, 'contentTypeId' => 1, 'name' => 'Test', 'sectionId' => 1, 'currentVersionNo' => 1, 'published' => true, 'ownerId' => 1, 'modificationDate' => new DateTimeImmutable(), 'publishedDate' => new DateTimeImmutable(), 'remoteId' => 'test', 'mainLanguageCode' => 'eng-GB', 'status' => ContentInfo::STATUS_PUBLISHED, 'isHidden' => false]);
+
+        return makeTestContent(makeTestContentType($identifier, []), $contentInfo, [], []);
+    };
+    expect($method->invoke(makeContentFormFactory(), $make('form_builder_datalist')))->toBe(\vardumper\IbexaFormBuilderBundle\Form\Type\DatalistType::class)
+        ->and($method->invoke(makeContentFormFactory(), $make('form_builder_output')))->toBe(\vardumper\IbexaFormBuilderBundle\Form\Type\OutputType::class)
+        ->and($method->invoke(makeContentFormFactory(), $make('form_builder_progress')))->toBe(\vardumper\IbexaFormBuilderBundle\Form\Type\ProgressType::class)
+        ->and($method->invoke(makeContentFormFactory(), $make('form_builder_meter')))->toBe(\vardumper\IbexaFormBuilderBundle\Form\Type\MeterType::class);
+});

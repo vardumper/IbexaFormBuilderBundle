@@ -94,6 +94,37 @@ test('detects the content type from the field set', () => {
     assert.strictEqual(api.detectType(['name']), null);
 });
 
+
+test('cross-field consistency hides contradictory attributes (issue #18)', () => {
+    assert.strictEqual(api.isVisibleByConditionals('input', 'inputmode', { type: 'date' }), false);
+    assert.strictEqual(api.isVisibleByConditionals('input', 'inputmode', { type: 'email' }), true);
+    assert.strictEqual(api.isVisibleByConditionals('input', 'pattern', { type: 'number' }), false);
+    assert.strictEqual(api.isVisibleByConditionals('input', 'maxlength', { type: 'checkbox' }), false);
+    assert.strictEqual(api.isVisibleByConditionals('input', 'aria_valuemin', { type: 'text' }), false);
+    assert.strictEqual(api.isVisibleByConditionals('input', 'aria_valuemin', { type: 'range' }), true);
+    assert.deepStrictEqual(api.INPUTMODE_BY_TYPE.email, ['email']);
+});
+
+test('form action is hidden in the editor but kept (issue #24)', () => {
+    assert.strictEqual(api.isHiddenField('form', 'action'), true);
+    assert.strictEqual(api.isHiddenField('input', 'action'), false);
+});
+
+test('structured constraints round-trip through the JSON storage format (issue #17)', () => {
+    const parsed = api.parseConstraintsJson('[{"type":"NotBlank"},{"type":"Email"},{"type":"Length","min":2,"max":100},{"type":"Regex","pattern":"/^[A-Z]+$/"}]');
+    assert.strictEqual(parsed.checks.NotBlank, true);
+    assert.strictEqual(parsed.checks.Email, true);
+    assert.strictEqual(parsed.lengthMin, '2');
+    assert.strictEqual(parsed.lengthMax, '100');
+    assert.strictEqual(parsed.regex, '/^[A-Z]+$/');
+    assert.strictEqual(api.serializeStructuredConstraints(parsed), '[{"type":"NotBlank"},{"type":"Email"},{"type":"Length","min":2,"max":100},{"type":"Regex","pattern":"/^[A-Z]+$/"}]');
+    assert.strictEqual(api.serializeStructuredConstraints({ checks: {}, lengthMin: '', lengthMax: '', rangeMin: '', rangeMax: '', regex: '', raw: [] }), '[]');
+    // Unknown constraints survive verbatim.
+    const withRaw = api.parseConstraintsJson('[{"type":"Luhn"}]');
+    assert.deepStrictEqual(withRaw.raw, [{ type: 'Luhn' }]);
+    assert.strictEqual(api.serializeStructuredConstraints(withRaw), '[{"type":"Luhn"}]');
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
     try { fn(); console.log('✓', name); }
