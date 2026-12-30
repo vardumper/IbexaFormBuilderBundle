@@ -662,6 +662,32 @@ it('createForm propagates choice_attr and selected choice data', function (): vo
         ->and($addedOptions['choice_attr']('Red', 'red'))->toBe([]);
 });
 
+it('determineTypeClass resolves form_builder_type selection to CheckboxType', function (): void {
+    $contentTypeService = testMock(ContentTypeService::class);
+    $definition = testMock(FieldDefinition::class);
+    $definition->method('getFieldSettings')->willReturn(['options' => ['button', 'checkbox', 'color']]);
+    $contentType = testMock(ContentType::class);
+    $contentType->method('getFieldDefinition')->willReturn($definition);
+    $contentTypeService->method('loadContentType')->willReturn($contentType);
+
+    $content = makeRealContent([
+        new Field(['fieldDefIdentifier' => 'form_builder_type', 'languageCode' => 'eng-GB', 'value' => new SelectionValue([1])]),
+    ], 'form_builder_input');
+
+    $factory = new ContentFormFactory(
+        testMock(ContentService::class),
+        testMock(LocationService::class),
+        $contentTypeService,
+        testMock(FormFactoryInterface::class),
+        testMock(TagAwareCacheInterface::class),
+        new ConstraintResolver(),
+    );
+
+    $method = new ReflectionMethod($factory, 'determineTypeClass');
+
+    expect($method->invoke($factory, $content))->toBe(\Symfony\Component\Form\Extension\Core\Type\CheckboxType::class);
+});
+
 it('determineTypeClass maps image, month, week and datetime-local to TextType', function (string $type, int $index): void {
     $contentTypeService = testMock(ContentTypeService::class);
     $definition = testMock(FieldDefinition::class);

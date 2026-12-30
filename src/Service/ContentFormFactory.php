@@ -266,7 +266,7 @@ class ContentFormFactory
 
     private function determineTypeClass(Content $content): string
     {
-        $typeFieldValue = $content->getFieldValue('type');
+        $typeFieldValue = $content->getFieldValue('form_builder_type') ?? $content->getFieldValue('type');
         $selection = $typeFieldValue instanceof SelectionValue ? $typeFieldValue->selection : null;
 
         if ($selection === null) {

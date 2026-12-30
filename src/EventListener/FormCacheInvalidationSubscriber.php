@@ -27,12 +27,15 @@ final class FormCacheInvalidationSubscriber implements EventSubscriberInterface
     public function onPublishVersion(PublishVersionEvent $event): void
     {
         $contentId = $event->getContent()->id;
-        $this->cache->invalidateTags(["form_{$contentId}"]);
+        // Invalidate every form structure: a published child field
+        // belongs to a parent form whose cached structure embeds it,
+        // and the parent is not known from the child alone.
+        $this->cache->invalidateTags(["form_{$contentId}", 'forms']);
     }
 
     public function onDeleteContent(DeleteContentEvent $event): void
     {
         $contentId = $event->getContentInfo()->id;
-        $this->cache->invalidateTags(["form_{$contentId}"]);
+        $this->cache->invalidateTags(["form_{$contentId}", 'forms']);
     }
 }
