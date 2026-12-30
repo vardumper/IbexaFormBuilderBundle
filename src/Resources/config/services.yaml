@@ -10,6 +10,12 @@ services:
             - '../../Entity/'
             - '../../VardumperIbexaFormBuilderBundle.php'
 
+    # fragment.handler is registered under LazyLoadingFragmentHandler (a FragmentHandler
+    # subclass), so the parent type is not autowirable — reference it explicitly.
+    vardumper\IbexaFormBuilderBundle\Twig\FormExtension:
+        arguments:
+            $fragmentHandler: '@fragment.handler'
+
     # Adds the "Forms" main-menu item. Removed by the extension when
     # Ibexa's own FormBuilderBundle is registered (it adds the item
     # itself); the listener also skips when the item already exists.
