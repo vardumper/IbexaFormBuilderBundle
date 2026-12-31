@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ccab9a14880e80ff409ea67eec949683",
+    "content-hash": "40f80dabc44d3d50f61a44d165b9162e",
     "packages": [
         {
             "name": "api-platform/core",
@@ -7367,16 +7367,16 @@
         },
         {
             "name": "symfony/mime",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/mime.git",
-                "reference": "22111da90250ee557ebd67161ae7e66cb7b95f90"
+                "reference": "f42731916f2706b42e3f8081f30eabb445508380"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/mime/zipball/22111da90250ee557ebd67161ae7e66cb7b95f90",
-                "reference": "22111da90250ee557ebd67161ae7e66cb7b95f90",
+                "url": "https://api.github.com/repos/symfony/mime/zipball/f42731916f2706b42e3f8081f30eabb445508380",
+                "reference": "f42731916f2706b42e3f8081f30eabb445508380",
                 "shasum": ""
             },
             "require": {
@@ -7436,7 +7436,7 @@
                 "mime-type"
             ],
             "support": {
-                "source": "https://github.com/symfony/mime/tree/v8.2.2"
+                "source": "https://github.com/symfony/mime/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -7456,7 +7456,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-16T07:35:04+00:00"
+            "time": "2026-12-28T20:21:39+00:00"
         },
         {
             "name": "symfony/notifier",
